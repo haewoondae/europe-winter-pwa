@@ -1,4 +1,5 @@
 .stack { display: grid; gap: 14px; }
+.scheduleAdd { margin-bottom: 12px; }
 .title { margin: 0; font-size: 1.3rem; letter-spacing: -.035em; }
 .subtitle { margin: 0; font-size: 1rem; }
 .card { display: grid; gap: 12px; padding: 15px; background: #fff; border: 1px solid #dce5e1; border-radius: 14px; min-width: 0; }

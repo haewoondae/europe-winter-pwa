@@ -41,6 +41,7 @@ export function googlePlaceUrl(item: ScheduleItem) {
   }
   const [place] = getPlaces(item)
   if (place) return search(place.title)
+  if (item.type === 'sight' || item.type === 'meal') return search(`${item.title} ${item.city}`)
   if (/^(rome|florence)-(in|out)$/.test(item.id)) {
     const name = item.title.replace(/ 체크(?:인|아웃)$/, '')
     return search(name === '로마헬로' ? 'The RomeHello Rome' : `${name} ${item.city}`)

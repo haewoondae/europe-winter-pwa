@@ -5,10 +5,21 @@ import { db, changeData } from './db'
 import { downloadFile } from './files'
 import { useAction, Feedback } from './forms'
 import { attachmentMetadata, numberFormat, scheduleSchema, type Attachment } from './models'
-import type { ScheduleItem, Status } from './trip'
+import type { ScheduleItem, Status, tripDays } from './trip'
 import styles from './Forms.module.css'
 
 export const statusLabels = { confirmed: '확정', pending: '미정', urgent: '긴급' } as const
+type TripDay = (typeof tripDays)[number]
+const scheduleTypes = { sight: '방문', meal: '식사', train: '기차', flight: '항공', lodging: '숙소', wait: '대기' } as const
+
+export function AddSchedule({ day }: { day: TripDay }) {
+  const [open, setOpen] = useState(false)
+  return <div className={styles.scheduleAdd}>
+    {open
+      ? <div className={styles.card}><ScheduleEditor day={day} onClose={() => setOpen(false)} /></div>
+      : <button type="button" className={styles.button} onClick={() => setOpen(true)}>+ 일정 추가</button>}
+  </div>
+}
 
 export function ScheduleDetails({ item, booking = false }: { item: ScheduleItem, booking?: boolean }) {
   const [open, setOpen] = useState(false)
@@ -31,7 +42,10 @@ export function ScheduleDetails({ item, booking = false }: { item: ScheduleItem,
   </details>
 }
 
-function ScheduleEditor({ item, booking, onClose }: { item: ScheduleItem, booking: boolean, onClose: () => void }) {
+type EditorProps = ({ item: ScheduleItem, booking: boolean, day?: never }
+  | { item?: never, booking?: false, day: TripDay }) & { onClose: () => void }
+
+function ScheduleEditor({ item, booking, day, onClose }: EditorProps) {
   const action = useAction()
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -61,37 +75,55 @@ function ScheduleEditor({ item, booking, onClose }: { item: ScheduleItem, bookin
           mapUrl, lat, lng,
         }
         const changes = { status, memo, ...codes, ...scheduleFields, updatedAt: Date.now() }
-        scheduleSchema.parse({ ...item, ...changes })
-        if (!await db.schedule.update(item.id, changes)) {
-          throw new Error('MissingSchedule')
+        if (item) {
+          scheduleSchema.parse({ ...item, ...changes })
+          if (!await db.schedule.update(item.id, changes)) throw new Error('MissingSchedule')
+        } else if (day) {
+          const existing = await db.schedule.where('day').equals(day.day).toArray()
+          const order = existing.reduce((next, record) => Math.max(next, record.order + 1), 0)
+          const type = fields.get('type')
+          const record = scheduleSchema.parse({
+            ...changes, id: crypto.randomUUID(), date: day.date, day: day.day, order, type,
+            city: fields.get('city'),
+            voucher: type === 'flight' || type === 'train' || type === 'lodging',
+          })
+          await db.schedule.add(record)
         }
       })
       onClose()
     }, '일정을 저장하지 못했어요. 입력한 항목을 확인해 주세요.')
   }
 
-  return <form className={styles.stack} onSubmit={save}>
+  return <form className={styles.stack} onSubmit={save} aria-label={item ? '일정 편집' : '새 일정 추가'}>
+    {day && <div className={styles.grid}>
+      <label className={styles.field}>일정 유형<select name="type">
+        {Object.entries(scheduleTypes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+      </select></label>
+      <label className={styles.field}>도시<select name="city">
+        {day.city.split(' · ').map((city) => <option key={city}>{city}</option>)}
+      </select></label>
+    </div>}
     {!booking && <>
-      <label className={styles.field}>일정 제목<input name="title" required maxLength={160} defaultValue={item.title} /></label>
+      <label className={styles.field}>일정 제목<input name="title" required maxLength={160} defaultValue={item?.title} autoFocus={!item} /></label>
       <div className={styles.grid}>
-        <label className={styles.field}>시작 시간<input name="startTime" type="time" defaultValue={item.startTime} /></label>
-        <label className={styles.field}>종료 시간<input name="endTime" type="time" defaultValue={item.endTime} /></label>
+        <label className={styles.field}>시작 시간<input name="startTime" type="time" defaultValue={item?.startTime} /></label>
+        <label className={styles.field}>종료 시간<input name="endTime" type="time" defaultValue={item?.endTime} /></label>
       </div>
-      <label className={styles.field}>일정 안내<textarea name="detail" rows={2} maxLength={1000} defaultValue={item.detail} /></label>
+      <label className={styles.field}>일정 안내<textarea name="detail" rows={2} maxLength={1000} defaultValue={item?.detail} /></label>
     </>}
-    <label className={styles.field}>예약 상태<select defaultValue={item.status} name="status">
+    <label className={styles.field}>예약 상태<select defaultValue={item?.status ?? 'pending'} name="status">
       {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
     </select></label>
-    {booking && <div className={styles.grid}>
+    {booking && item && <div className={styles.grid}>
       <label className={styles.field}>예약번호<input name="refCode" maxLength={160} defaultValue={item.refCode} /></label>
       <label className={styles.field}>체크인 코드<input name="checkInCode" maxLength={160} defaultValue={item.checkInCode} /></label>
     </div>}
-    <label className={styles.field}>일정 메모<textarea name="memo" rows={2} maxLength={2000} defaultValue={item.memo} /></label>
+    <label className={styles.field}>일정 메모<textarea name="memo" rows={2} maxLength={2000} defaultValue={item?.memo} /></label>
     {!booking && <>
-      <label className={styles.field}>장소 링크<input name="mapUrl" type="url" maxLength={2000} defaultValue={item.mapUrl} /></label>
+      <label className={styles.field}>장소 링크<input name="mapUrl" type="url" maxLength={2000} defaultValue={item?.mapUrl} /></label>
       <div className={styles.grid}>
-        <label className={styles.field}>위도<input name="lat" type="number" min="-90" max="90" step="any" defaultValue={item.lat} /></label>
-        <label className={styles.field}>경도<input name="lng" type="number" min="-180" max="180" step="any" defaultValue={item.lng} /></label>
+        <label className={styles.field}>위도<input name="lat" type="number" min="-90" max="90" step="any" defaultValue={item?.lat} /></label>
+        <label className={styles.field}>경도<input name="lng" type="number" min="-180" max="180" step="any" defaultValue={item?.lng} /></label>
       </div>
     </>}
     <div className={styles.row}>

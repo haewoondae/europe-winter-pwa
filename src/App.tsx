@@ -11,7 +11,7 @@ import { tripDays, type ScheduleItem } from './trip'
 import { googlePlaceUrl } from './places'
 import { Checklist } from './Checklist'
 import { Ledger } from './Ledger'
-import { ScheduleDetails, statusLabels } from './ScheduleDetails'
+import { AddSchedule, ScheduleDetails, statusLabels } from './ScheduleDetails'
 import { askStorageProtection, Settings, useBackupState, type StorageProtection } from './Settings'
 import styles from './App.module.css'
 
@@ -54,7 +54,8 @@ export function App() {
   const { offlineReady: [offlineReady], needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW()
   const data = useLiveQuery(async () => {
     try {
-      return { items: await db.schedule.toCollection().sortBy('order'), error: false }
+      const records = await db.schedule.toArray()
+      return { items: records.sort((first, second) => first.day - second.day || first.order - second.order), error: false }
     } catch (error) {
       console.error('일정 저장소를 불러오지 못했습니다.', error)
       return { items: [], error: true }
@@ -125,6 +126,7 @@ export function App() {
                   <h2 id="day-heading">12월 {selectedDay.calendarDay}일 <span>({selectedDay.weekday})</span></h2>
                   <span className={styles.dayNumber}>DAY {String(selectedDay.day).padStart(2, '0')}</span>
                 </div>
+                {data && !data.error && <AddSchedule key={selectedDay.day} day={selectedDay} />}
                 {data?.error ? <p className={styles.empty} role="alert">일정을 불러오지 못했어요.</p>
                   : !data ? <p className={styles.empty} role="status">일정을 불러오는 중이에요.</p>
                   : selectedItems.length ? (

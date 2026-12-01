@@ -1,5 +1,25 @@
 import { expect, test } from '@playwright/test'
 
+test('선택한 날짜에 오프라인으로 새 일정을 추가한다', async ({ page, context }) => {
+  await page.goto('./#/?day=3')
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true)
+  await context.setOffline(true)
+  await page.getByRole('button', { name: '+ 일정 추가' }).click()
+  const form = page.getByRole('form', { name: '새 일정 추가' })
+  await form.getByLabel('일정 제목').fill('로마 저녁 식사')
+  await form.getByLabel('일정 유형').selectOption('meal')
+  await form.getByLabel('시작 시간').fill('19:30')
+  await form.getByRole('button', { name: '저장', exact: true }).click()
+  const card = page.getByRole('article').filter({ has: page.getByRole('heading', { name: '로마 저녁 식사' }) })
+  await expect(card.getByText('19:30')).toBeVisible()
+  await page.reload()
+  await expect(card).toBeVisible()
+  const place = new URL((await card.getByRole('link', { name: 'Google 지도에서 장소 보기' }).getAttribute('href'))!)
+  expect(place.searchParams.get('query')).toBe('로마 저녁 식사 로마')
+  await page.goto('./#/?day=4')
+  await expect(page.getByRole('heading', { name: '로마 저녁 식사' })).toHaveCount(0)
+})
+
 test('날짜 선택으로 해당 날짜만 보이고 도시 이동 순서를 유지한다', async ({ page }) => {
   await page.goto('./#/?day=2')
   const timeline = page.getByRole('region', { name: /12월 \d+일/ })

@@ -1,0 +1,4 @@
+.frame { position: relative; border: 1px solid #dce5e1; border-radius: 14px; overflow: hidden; background: #e4eee7; }
+.canvas { width: 100%; height: clamp(320px, 54vh, 560px); }
+.pin { width: 22px; height: 22px; padding: 0; border: 3px solid #fff; border-radius: 50%; background: #216452; box-shadow: 0 1px 5px #183c47a6; }
+.fallback { position: absolute; inset: 0; margin: auto; max-width: 260px; height: max-content; padding: 10px; color: #365860; }

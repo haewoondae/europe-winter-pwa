@@ -5,3 +5,7 @@ test-results/
 .env*
 private-data*.json
 !private-data.example.json
+local-output/
+europe-winter-backup-*.json
+europe-winter-ledger-*.csv
+europe-winter-emergency.html

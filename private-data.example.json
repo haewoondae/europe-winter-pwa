@@ -1,0 +1,8 @@
+{
+  "format": "europe-winter-private",
+  "version": 1,
+  "bookings": [
+    { "scheduleId": "flight-out", "refCode": "EXAMPLE" },
+    { "scheduleId": "rov-in-first", "refCode": "EXAMPLE", "checkInCode": "EXAMPLE" }
+  ]
+}

@@ -1,14 +1,22 @@
-import { useEffect, useRef, useState } from 'react'
-import { NavLink, Route, Routes, useSearchParams } from 'react-router-dom'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, NavLink, Route, Routes, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import {
   BedDouble, CalendarDays, CircleAlert, ClipboardList, Clock3, Map, MapPin,
-  Plane, Snowflake, Ticket, TrainFront, Wallet, Wifi, WifiOff,
+  Plane, Settings as SettingsIcon, Snowflake, Ticket, TrainFront, Utensils, Wallet, Wifi, WifiOff,
 } from 'lucide-react'
 import { db } from './db'
 import { tripDays, type ScheduleItem } from './trip'
+import { directionsUrl } from './places'
+import { Checklist } from './Checklist'
+import { Ledger } from './Ledger'
+import { ScheduleDetails, statusLabels } from './ScheduleDetails'
+import { askStorageProtection, Settings, useBackupState, type StorageProtection } from './Settings'
 import styles from './App.module.css'
+
+const TravelMap = lazy(() => import('./TravelMap'))
+const emptyItems: ScheduleItem[] = []
 
 const tabs = [
   { path: '/', label: '일정', Icon: CalendarDays },
@@ -23,23 +31,26 @@ const itemTypes = {
   train: { label: '기차', Icon: TrainFront },
   lodging: { label: '숙소', Icon: BedDouble },
   wait: { label: '대기', Icon: Clock3 },
+  sight: { label: '방문', Icon: MapPin },
+  meal: { label: '식사', Icon: Utensils },
 }
-
-const statusLabels = { confirmed: '확정', pending: '미정', urgent: '긴급' }
 
 function getTodayDay() {
   const now = new Date()
   if (now.getFullYear() === 2026 && now.getMonth() === 11) {
-    return tripDays.find((day) => day.calendarDay === now.getDate())?.day ?? 1
+    return tripDays.find((day) => day.calendarDay === now.getDate())?.day
   }
-  return 1
 }
 
 export function App() {
   const [params, setParams] = useSearchParams()
+  const today = getTodayDay()
   const selectedDay = tripDays.find((day) => String(day.day) === params.get('day'))
-    ?? tripDays[getTodayDay() - 1]
+    ?? tripDays[(today ?? 1) - 1]
+  const targetItem = params.get('item')
   const [online, setOnline] = useState(navigator.onLine)
+  const [storage, setStorage] = useState<StorageProtection>('checking')
+  const backup = useBackupState()
   const { offlineReady: [offlineReady], needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW()
   const data = useLiveQuery(async () => {
     try {
@@ -59,11 +70,20 @@ export function App() {
       window.removeEventListener('offline', syncOnline)
     }
   }, [])
+  useEffect(() => { void askStorageProtection().then(setStorage) }, [])
 
-  const items = data?.items ?? []
+  const items = data?.items ?? emptyItems
   const urgent = items.find((item) => item.status === 'urgent')
-  const selectedItems = items.filter((item) => item.day === selectedDay.day)
+  const pending = items.find((item) => item.status === 'pending' && item.voucher && item.day >= (today ?? 1))
+  const selectedItems = useMemo(() => items.filter((item) => item.day === selectedDay.day), [items, selectedDay.day])
   const search = `?day=${selectedDay.day}`
+  useEffect(() => {
+    if (!targetItem || !data) return
+    const card = document.getElementById(`schedule-${targetItem}`)
+    card?.scrollIntoView({ block: 'center' })
+    card?.focus({ preventScroll: true })
+  }, [data, targetItem])
+  const attention = urgent ?? pending
 
   return (
     <div className={styles.app}>
@@ -75,12 +95,14 @@ export function App() {
             {online ? <Wifi size={15} aria-hidden="true" /> : <WifiOff size={15} aria-hidden="true" />}
             {online ? (offlineReady ? '오프라인 준비 완료' : '온라인') : '오프라인'}
           </span>
+          <Link className={styles.settingsLink} to={`/settings${search}`} aria-label="설정"><SettingsIcon size={19} aria-hidden="true" /></Link>
         </div>
         <h1>유럽 겨울 여행</h1>
         <p>이탈리아 · 핀란드 <span aria-hidden="true">/</span> 15일</p>
       </header>
 
       <main className={styles.main}>
+        {backup?.changed && <Link className={styles.backupLink} to={`/settings${search}`}>백업 권장</Link>}
         {needRefresh && (
           <div className={styles.notice} role="status">
             새 버전이 준비됐어요.
@@ -90,13 +112,13 @@ export function App() {
         <Routes>
           <Route path="/" element={
             <>
-              {urgent && (
-                <button className={styles.alert} type="button" onClick={() => setParams({ day: String(urgent.day) })}>
+              {attention && (
+                <button className={styles.alert} type="button" onClick={() => setParams({ day: String(attention.day) })}>
                   <CircleAlert size={19} aria-hidden="true" />
-                  <span><strong>긴급 확인</strong> · 12/19 로바니에미 숙소 공백</span>
+                  <span><strong>{urgent ? '긴급 확인' : '예약 확인'}</strong> · 12/{tripDays[attention.day - 1].calendarDay} {attention.title}</span>
                 </button>
               )}
-              <DayPicker selected={selectedDay.day} onSelect={(day) => setParams({ day: String(day) })} />
+              <DayPicker selected={selectedDay.day} today={today} onSelect={(day) => setParams({ day: String(day) })} />
               <section className={styles.dayPanel} aria-labelledby="day-heading">
                 <div className={styles.dayHeader} aria-live="polite">
                   <p><MapPin size={17} aria-hidden="true" />{selectedDay.city}</p>
@@ -107,7 +129,10 @@ export function App() {
                   : !data ? <p className={styles.empty} role="status">일정을 불러오는 중이에요.</p>
                   : selectedItems.length ? (
                     <ol className={styles.timeline}>
-                      {selectedItems.map((item) => <li key={item.id}><ItemCard item={item} /></li>)}
+                      {selectedItems.map((item) => <li key={item.id} id={`schedule-${item.id}`} tabIndex={-1}>
+                        <ItemCard item={item} />
+                        <ScheduleDetails item={item} />
+                      </li>)}
                     </ol>
                   ) : <p className={styles.empty}>이날 등록된 일정이 없어요.</p>}
               </section>
@@ -120,14 +145,20 @@ export function App() {
                 : !data ? <p className={styles.empty} role="status">바우처를 불러오는 중이에요.</p>
                 : <ul className={styles.vouchers}>
                   {items.filter((item) => item.voucher).map((item) => (
-                    <li key={item.id}><ItemCard item={item} showDate /></li>
+                    <li key={item.id}><ItemCard item={item} showDate /><ScheduleDetails item={item} booking /></li>
                   ))}
                 </ul>}
             </section>
           } />
-          <Route path="/map" element={<PendingSection title="지도" detail="도시별 오프라인 지도 다운로드는 준비 중이에요." />} />
-          <Route path="/ledger" element={<PendingSection title="가계부" detail="지출 입력과 환율 계산은 준비 중이에요." />} />
-          <Route path="/checklist" element={<PendingSection title="준비물" detail="여행 준비물 체크리스트는 준비 중이에요." />} />
+          <Route path="/map" element={<Suspense fallback={<p role="status">지도를 불러오는 중이에요.</p>}>
+            {data
+              ? <TravelMap key={selectedDay.day} items={selectedItems} cityNames={selectedDay.city} day={selectedDay.day} online={online} />
+              : <p role="status">지도를 불러오는 중이에요.</p>}
+          </Suspense>} />
+          <Route path="/ledger" element={<Ledger />} />
+          <Route path="/checklist" element={<Checklist />} />
+          <Route path="/settings" element={<Settings storage={storage}
+            requestStorage={() => { setStorage('checking'); void askStorageProtection().then(setStorage) }} />} />
           <Route path="*" element={
             <section><h2>페이지를 찾을 수 없어요.</h2><NavLink to="/">일정으로 돌아가기</NavLink></section>
           } />
@@ -149,7 +180,7 @@ export function App() {
   )
 }
 
-function DayPicker({ selected, onSelect }: { selected: number, onSelect: (day: number) => void }) {
+function DayPicker({ selected, today, onSelect }: { selected: number, today?: number, onSelect: (day: number) => void }) {
   const active = useRef<HTMLButtonElement>(null)
   const strip = useRef<HTMLDivElement>(null)
 
@@ -166,6 +197,7 @@ function DayPicker({ selected, onSelect }: { selected: number, onSelect: (day: n
     <section aria-labelledby="date-picker-heading" className={styles.picker}>
       <div className={styles.pickerHeading}>
         <h2 id="date-picker-heading">여행 일정</h2>
+        {today && selected !== today && <button className={styles.today} type="button" onClick={() => onSelect(today)}>오늘 일정</button>}
         <label className={styles.quickDate}>
           <CalendarDays size={16} aria-hidden="true" />
           <span className={styles.srOnly}>날짜 바로 선택</span>
@@ -191,6 +223,7 @@ function DayPicker({ selected, onSelect }: { selected: number, onSelect: (day: n
 
 function ItemCard({ item, showDate = false }: { item: ScheduleItem, showDate?: boolean }) {
   const { label, Icon } = itemTypes[item.type]
+  const directions = directionsUrl(item)
   return (
     <article className={styles.item}>
       <span className={styles.itemIcon}><Icon size={20} aria-hidden="true" /></span>
@@ -203,18 +236,9 @@ function ItemCard({ item, showDate = false }: { item: ScheduleItem, showDate?: b
         </div>
         <h3>{item.title}</h3>
         {item.detail && <p>{item.detail}</p>}
-        {showDate && item.refCode && <p className={styles.reference}>예약번호 {item.refCode}</p>}
+        {!showDate && directions && <a className={styles.directions} href={directions} target="_blank" rel="noopener noreferrer">Google 지도 길찾기</a>}
       </div>
       <span className={`${styles.status} ${styles[item.status]}`}>{statusLabels[item.status]}</span>
     </article>
-  )
-}
-
-function PendingSection({ title, detail }: { title: string, detail: string }) {
-  return (
-    <section>
-      <h2 className={styles.sectionTitle}>{title}</h2>
-      <p className={styles.empty}>{detail}</p>
-    </section>
   )
 }

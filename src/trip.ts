@@ -1,5 +1,5 @@
 export type Status = 'confirmed' | 'pending' | 'urgent'
-export type ItemType = 'flight' | 'train' | 'lodging' | 'wait'
+export type ItemType = 'flight' | 'train' | 'lodging' | 'wait' | 'sight' | 'meal'
 
 export interface ScheduleItem {
   id: string
@@ -14,6 +14,11 @@ export interface ScheduleItem {
   detail?: string
   service?: string
   refCode?: string
+  checkInCode?: string
+  mapUrl?: string
+  lat?: number
+  lng?: number
+  memo?: string
   voucher?: boolean
   order: number
   updatedAt: number

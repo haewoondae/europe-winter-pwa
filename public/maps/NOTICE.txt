@@ -1,0 +1,10 @@
+Offline city extracts made from the Protomaps Basemaps v4 build dated 2026-11-30.
+Source archive: https://build.protomaps.com/20261130.pmtiles
+Source project and distribution notes: https://docs.protomaps.com/basemaps/downloads
+
+Map data © OpenStreetMap contributors, distributed under the Open Database License 1.0.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+
+Map tiles processed by Protomaps. City bounding boxes and extraction instructions
+are included in src/map-cities.json and README.md.

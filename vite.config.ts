@@ -26,9 +26,19 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,png,webmanifest,pbf}'],
+        globIgnores: ['**/maps/**/*.pmtiles'],
         clientsClaim: true,
         cleanupOutdatedCaches: true,
+        runtimeCaching: [{
+          urlPattern: ({ url, request }) => request.headers.has('range') && /\/maps\/[^/]+\.pmtiles$/.test(url.pathname),
+          handler: 'CacheFirst',
+          options: {
+            cacheName: 'winter-trip-pmtiles-v1',
+            rangeRequests: true,
+            cacheableResponse: { statuses: [200] },
+          },
+        }],
       },
     }),
   ],

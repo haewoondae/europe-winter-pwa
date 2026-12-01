@@ -52,15 +52,20 @@ test('오프라인에서 지출과 준비물, 일정 변경을 저장하고 새�
 
   await page.getByRole('link', { name: '일정', exact: true }).click()
   const train = page.locator('#schedule-train-florence')
-  await train.getByText('메모 · 상태').click()
-  await train.getByRole('button', { name: '메모·상태 수정' }).click()
+  await train.getByText('일정 상세').click()
+  await train.getByRole('button', { name: '일정 수정' }).click()
+  await train.getByLabel('일정 제목').fill('로마 → 피렌체 기차')
+  await train.getByLabel('시작 시간').fill('10:30')
+  await train.getByLabel('종료 시간').fill('12:00')
   await train.getByLabel('예약 상태').selectOption('confirmed')
   await train.getByLabel('일정 메모').fill('테스트 환승 메모')
   await train.getByRole('button', { name: '저장', exact: true }).click()
   await expect(train.getByText('테스트 환승 메모')).toBeVisible()
   await page.reload()
   await expect(train.getByText('확정', { exact: true })).toBeVisible()
-  await train.getByText('메모 · 상태').click()
+  await expect(train.getByRole('heading', { name: '로마 → 피렌체 기차' })).toBeVisible()
+  await expect(train.getByText('10:30–12:00')).toBeVisible()
+  await train.getByText('일정 상세').click()
   await expect(train.getByText('테스트 환승 메모')).toBeVisible()
   await expect(page.getByRole('link', { name: '백업 권장' })).toBeVisible()
 
@@ -155,12 +160,25 @@ test('기존 1차 버전 IndexedDB의 일정은 유지되고 새 데이터가 �
       store.createIndex('day', 'day')
       store.put({ id: 'old-trip-v1', day: 1, date: '2026-12-09', type: 'flight', title: '이전 버전에서 보존된 일정',
         city: '인천', status: 'confirmed', order: 0, updatedAt: 1 })
+      store.put({ id: 'rome-in', day: 2, date: '2026-12-10', type: 'lodging', title: '로마 숙소 체크인',
+        city: '로마', status: 'confirmed', order: 1, updatedAt: 1, memo: '기존 로마 메모' })
+      store.put({ id: 'florence-in', day: 5, date: '2026-12-13', type: 'lodging', title: '직접 바꾼 숙소명',
+        city: '피렌체', status: 'confirmed', order: 2, updatedAt: 1 })
     }
     request.onsuccess = () => { request.result.close(); resolve() }
     request.onerror = () => reject(request.error)
   }))
   await page.goto('./#/?day=1')
   await expect(page.getByRole('heading', { name: '이전 버전에서 보존된 일정' })).toBeVisible()
+  await page.goto('./#/?day=2')
+  const hotel = page.locator('#schedule-rome-in')
+  await expect(hotel.getByRole('heading', { name: '로마헬로 체크인' })).toBeVisible()
+  await expect(hotel.getByRole('link', { name: 'Google 지도에서 장소 보기' })).toHaveAttribute('href',
+    'https://www.google.com/maps/search/?api=1&query=The+RomeHello+Rome')
+  await hotel.getByText('일정 상세').click()
+  await expect(hotel.getByText('기존 로마 메모')).toBeVisible()
+  await page.goto('./#/?day=5')
+  await expect(page.getByRole('heading', { name: '직접 바꾼 숙소명' })).toBeVisible()
   await page.getByRole('link', { name: '가계부' }).click()
   await expect(page.getByText('VR 헬싱키 → 로바니에미')).toBeVisible()
   await page.getByRole('link', { name: '준비물' }).click()

@@ -23,6 +23,19 @@ db.version(2).stores({
   settings: 'key',
 }).upgrade((transaction) => seedLists(transaction.table('expenses'), transaction.table('checklist')))
 
+db.version(3).stores({}).upgrade(async (transaction) => {
+  const schedule = transaction.table<ScheduleItem, string>('schedule')
+  const oldTitles: Record<string, string> = {
+    'rome-in': '로마 숙소 체크인', 'rome-out': '로마 숙소 체크아웃',
+    'florence-in': '피렌체 숙소 체크인', 'florence-out': '피렌체 숙소 체크아웃',
+  }
+  for (const { id, title } of scheduleSeed) {
+    if (oldTitles[id] && (await schedule.get(id))?.title === oldTitles[id]) {
+      await schedule.update(id, { title })
+    }
+  }
+})
+
 db.on('populate', async () => {
   await db.schedule.bulkAdd(scheduleSeed)
   await seedLists(db.expenses, db.checklist)

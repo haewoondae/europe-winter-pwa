@@ -108,19 +108,7 @@
   font-weight: 700;
 }
 .timeline, .vouchers { list-style: none; margin: 0; display: grid; gap: 10px; }
-.timeline { padding: 0 0 0 15px; position: relative; }
-.timeline::before { content: ''; position: absolute; left: 3px; top: 18px; bottom: 20px; width: 1px; background: #c5d7d1; }
-.timeline li { position: relative; }
-.timeline li::before {
-  content: '';
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #38806b;
-  left: -15px;
-  top: 20px;
-}
+.timeline { padding: 0; }
 .vouchers { padding: 0; margin-top: 16px; }
 .item {
   display: flex;

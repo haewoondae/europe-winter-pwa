@@ -31,8 +31,18 @@ export function getPlaces(item: ScheduleItem): Place[] {
   return knownPlaces[item.id] ?? []
 }
 
-export function directionsUrl(item: ScheduleItem) {
-  if (item.mapUrl) return item.mapUrl
+export function googlePlaceUrl(item: ScheduleItem) {
+  const search = (query: string) => 'https://www.google.com/maps/search/?' + new URLSearchParams({ api: '1', query })
+  if (item.mapUrl) {
+    const url = new URL(item.mapUrl)
+    const destination = url.searchParams.get('destination')
+    if (url.hostname === 'www.google.com' && url.pathname.startsWith('/maps/dir') && destination) return search(destination)
+    return item.mapUrl
+  }
   const [place] = getPlaces(item)
-  if (place) return 'https://www.google.com/maps/dir/?' + new URLSearchParams({ api: '1', destination: place.title })
+  if (place) return search(place.title)
+  if (/^(rome|florence)-(in|out)$/.test(item.id)) {
+    const name = item.title.replace(/ 체크(?:인|아웃)$/, '')
+    return search(name === '로마헬로' ? 'The RomeHello Rome' : `${name} ${item.city}`)
+  }
 }

@@ -8,7 +8,7 @@ import {
 } from 'lucide-react'
 import { db } from './db'
 import { tripDays, type ScheduleItem } from './trip'
-import { directionsUrl } from './places'
+import { googlePlaceUrl } from './places'
 import { Checklist } from './Checklist'
 import { Ledger } from './Ledger'
 import { ScheduleDetails, statusLabels } from './ScheduleDetails'
@@ -223,7 +223,7 @@ function DayPicker({ selected, today, onSelect }: { selected: number, today?: nu
 
 function ItemCard({ item, showDate = false }: { item: ScheduleItem, showDate?: boolean }) {
   const { label, Icon } = itemTypes[item.type]
-  const directions = directionsUrl(item)
+  const placeUrl = googlePlaceUrl(item)
   return (
     <article className={styles.item}>
       <span className={styles.itemIcon}><Icon size={20} aria-hidden="true" /></span>
@@ -231,12 +231,12 @@ function ItemCard({ item, showDate = false }: { item: ScheduleItem, showDate?: b
         <div className={styles.itemMeta}>
           {showDate && <time dateTime={item.date}>12/{tripDays[item.day - 1].calendarDay}</time>}
           <span>{label}</span>
-          {item.startTime && <span>{item.startTime}{item.endTime ? `–${item.endTime}` : ''}</span>}
+          {(item.startTime || item.endTime) && <span>{[item.startTime, item.endTime].filter(Boolean).join('–')}</span>}
           {item.service && <span className={styles.service}>{item.service}</span>}
         </div>
         <h3>{item.title}</h3>
         {item.detail && <p>{item.detail}</p>}
-        {!showDate && directions && <a className={styles.directions} href={directions} target="_blank" rel="noopener noreferrer">Google 지도 길찾기</a>}
+        {!showDate && placeUrl && <a className={styles.directions} href={placeUrl} target="_blank" rel="noopener noreferrer">Google 지도에서 장소 보기</a>}
       </div>
       <span className={`${styles.status} ${styles[item.status]}`}>{statusLabels[item.status]}</span>
     </article>

@@ -27,6 +27,12 @@ export function Ledger() {
   const [editing, setEditing] = useState<string | null>(null)
   const action = useAction()
   const total = totals(data?.items ?? [])
+  const byDate = new Map<string, Expense[]>()
+  for (const item of data?.items ?? []) {
+    const group = byDate.get(item.date)
+    if (group) group.push(item)
+    else byDate.set(item.date, [item])
+  }
 
   return <section className={styles.stack}>
     <h2 className={styles.title}>가계부</h2>
@@ -67,7 +73,9 @@ export function Ledger() {
       <Feedback state={action} />
       <h3 className={styles.subtitle}>지출 내역</h3>
       {data.items.length === 0 && <p className={styles.muted}>등록된 지출이 없어요.</p>}
-      {data.items.map((item) => editing === item.id
+      {[...byDate].map(([date, items]) => <section className={styles.stack} key={date} aria-label={date}>
+        <h4 className={styles.subtitle}><time dateTime={date}>{date}</time></h4>
+        {items.map((item) => editing === item.id
         ? <ExpenseForm key={item.id} item={item} defaultRate={data.rate} onClose={() => setEditing(null)} />
         : <article className={styles.card} key={item.id}>
           <div className={styles.between}>
@@ -76,7 +84,7 @@ export function Ledger() {
               {item.currency === 'EUR' ? `€${numberFormat.format(item.amount)}` : `${numberFormat.format(item.amount)}원`}
             </strong>
           </div>
-          <p className={styles.muted}>{item.date} · {categories[item.category]} · {paymentLabels[item.paymentStatus]}
+          <p className={styles.muted}>{categories[item.category]} · {paymentLabels[item.paymentStatus]}
             {item.refundPolicy !== 'na' && ` · ${refundLabels[item.refundPolicy]}`}
             {item.currency === 'EUR' && (item.krwAmount === null ? ' · 환율 미입력' : ` · ${numberFormat.format(item.krwAmount)}원`)}
           </p>
@@ -87,6 +95,7 @@ export function Ledger() {
               onClick={() => void action.run(() => changeData(() => db.expenses.delete(item.id)))}>삭제</button>
           </div>
         </article>)}
+      </section>)}
     </>}
   </section>
 }

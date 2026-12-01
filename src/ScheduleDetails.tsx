@@ -4,7 +4,7 @@ import { attachmentAccept, detectAttachment } from './attachments'
 import { db, changeData } from './db'
 import { downloadFile } from './files'
 import { useAction, Feedback } from './forms'
-import { attachmentMetadata, numberFormat, type Attachment } from './models'
+import { attachmentMetadata, numberFormat, scheduleSchema, type Attachment } from './models'
 import type { ScheduleItem, Status } from './trip'
 import styles from './Forms.module.css'
 
@@ -18,14 +18,14 @@ export function ScheduleDetails({ item, booking = false }: { item: ScheduleItem,
     setOpen(event.currentTarget.open)
     if (!event.currentTarget.open) setEditing(false)
   }}>
-    <summary>{booking ? '예약 코드 · 첨부파일' : '메모 · 상태'}</summary>
+    <summary>{booking ? '예약 코드 · 첨부파일' : '일정 상세'}</summary>
     {open && <div className={styles.detailBody}>
       {booking && <BookingCodes item={item} />}
       {item.memo && !editing && <p className={styles.muted}>{item.memo}</p>}
       {editing
         ? <ScheduleEditor item={item} booking={booking} onClose={() => setEditing(false)} />
         : <div className={styles.row}><button className={styles.secondary} type="button"
-          onClick={() => setEditing(true)}>{booking ? '예약 정보 수정' : '메모·상태 수정'}</button></div>}
+          onClick={() => setEditing(true)}>{booking ? '예약 정보 수정' : '일정 수정'}</button></div>}
       {booking && <Attachments scheduleId={item.id} />}
     </div>}
   </details>
@@ -53,16 +53,32 @@ function ScheduleEditor({ item, booking, onClose }: { item: ScheduleItem, bookin
         || (lng !== undefined && (!Number.isFinite(lng) || Math.abs(lng) > 180))) throw new Error('InvalidLocation')
       if (mapUrl && !['https:', 'http:'].includes(new URL(mapUrl).protocol)) throw new Error('InvalidMapUrl')
       await changeData(async () => {
-        const location = booking ? {} : { mapUrl, lat, lng }
-        if (!await db.schedule.update(item.id, { status, memo, ...codes, ...location, updatedAt: Date.now() })) {
+        const scheduleFields = booking ? {} : {
+          title: String(fields.get('title') ?? '').trim(),
+          startTime: String(fields.get('startTime') ?? '') || undefined,
+          endTime: String(fields.get('endTime') ?? '') || undefined,
+          detail: String(fields.get('detail') ?? '').trim() || undefined,
+          mapUrl, lat, lng,
+        }
+        const changes = { status, memo, ...codes, ...scheduleFields, updatedAt: Date.now() }
+        scheduleSchema.parse({ ...item, ...changes })
+        if (!await db.schedule.update(item.id, changes)) {
           throw new Error('MissingSchedule')
         }
       })
       onClose()
-    }, '메모를 저장하지 못했어요. 지도 링크와 좌표를 입력했다면 함께 확인해 주세요.')
+    }, '일정을 저장하지 못했어요. 입력한 항목을 확인해 주세요.')
   }
 
   return <form className={styles.stack} onSubmit={save}>
+    {!booking && <>
+      <label className={styles.field}>일정 제목<input name="title" required maxLength={160} defaultValue={item.title} /></label>
+      <div className={styles.grid}>
+        <label className={styles.field}>시작 시간<input name="startTime" type="time" defaultValue={item.startTime} /></label>
+        <label className={styles.field}>종료 시간<input name="endTime" type="time" defaultValue={item.endTime} /></label>
+      </div>
+      <label className={styles.field}>일정 안내<textarea name="detail" rows={2} maxLength={1000} defaultValue={item.detail} /></label>
+    </>}
     <label className={styles.field}>예약 상태<select defaultValue={item.status} name="status">
       {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
     </select></label>
@@ -72,7 +88,7 @@ function ScheduleEditor({ item, booking, onClose }: { item: ScheduleItem, bookin
     </div>}
     <label className={styles.field}>일정 메모<textarea name="memo" rows={2} maxLength={2000} defaultValue={item.memo} /></label>
     {!booking && <>
-      <label className={styles.field}>길찾기 링크<input name="mapUrl" type="url" maxLength={2000} defaultValue={item.mapUrl} /></label>
+      <label className={styles.field}>장소 링크<input name="mapUrl" type="url" maxLength={2000} defaultValue={item.mapUrl} /></label>
       <div className={styles.grid}>
         <label className={styles.field}>위도<input name="lat" type="number" min="-90" max="90" step="any" defaultValue={item.lat} /></label>
         <label className={styles.field}>경도<input name="lng" type="number" min="-180" max="180" step="any" defaultValue={item.lng} /></label>

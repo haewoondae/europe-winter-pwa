@@ -9,16 +9,16 @@ test('날짜 선택으로 해당 날짜만 보이고 도시 이동 순서를 유
 
   await page.getByRole('button', { name: 'Day 5, 12월 13일' }).click()
   await expect(timeline.getByRole('heading', { level: 3 })).toHaveText([
-    '로마 숙소 체크아웃',
+    '로마헬로 체크아웃',
     '로마 → 피렌체',
-    '피렌체 숙소 체크인',
+    '리사 하우스 체크인',
   ])
   await expect(timeline.getByText('12/13–16 · 3박')).toBeVisible()
   await expect(timeline.getByText('로마 숙소 체크인')).toHaveCount(0)
 
   await page.getByLabel('날짜 바로 선택').selectOption('8')
   await expect(timeline.getByRole('heading', { level: 3 })).toHaveText([
-    '피렌체 숙소 체크아웃',
+    '리사 하우스 체크아웃',
     '피렌체 → 밀라노',
     '밀라노 숙소 체크인',
   ])

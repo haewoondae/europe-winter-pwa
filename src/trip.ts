@@ -1,0 +1,72 @@
+export type Status = 'confirmed' | 'pending' | 'urgent'
+export type ItemType = 'flight' | 'train' | 'lodging' | 'wait'
+
+export interface ScheduleItem {
+  id: string
+  day: number
+  date: string
+  title: string
+  city: string
+  type: ItemType
+  status: Status
+  startTime?: string
+  endTime?: string
+  detail?: string
+  service?: string
+  refCode?: string
+  voucher?: boolean
+  order: number
+  updatedAt: number
+}
+
+const cities = [
+  '인천', '헬싱키 · 로마', '로마', '로마', '로마 · 피렌체', '피렌체',
+  '피렌체', '피렌체 · 밀라노', '밀라노 · 헬싱키', '헬싱키 · 로바니에미',
+  '로바니에미', '로바니에미', '로바니에미 · 헬싱키', '헬싱키', '인천',
+]
+
+const weekdays = ['일', '월', '화', '수', '목', '금', '토']
+
+export const tripDays = cities.map((city, index) => {
+  const day = index + 1
+  const calendarDay = day + 8
+  const weekday = weekdays[new Date(Date.UTC(2026, 11, calendarDay)).getUTCDay()]
+  return { day, city, calendarDay, weekday, date: `2026-12-${String(calendarDay).padStart(2, '0')}` }
+})
+
+type SeedItem = Omit<ScheduleItem, 'date' | 'order' | 'updatedAt'>
+
+const items: SeedItem[] = [
+  { id: 'flight-out', day: 1, city: '인천', type: 'flight', status: 'confirmed', startTime: '23:00', title: '인천 → 헬싱키', detail: '인천공항 T1 출발 · 다음 날 05:40 도착', service: 'AY0042', voucher: true },
+  { id: 'arrival-hel', day: 2, city: '헬싱키', type: 'flight', status: 'confirmed', startTime: '05:40', title: '헬싱키 도착', detail: '로마행 항공편으로 환승', service: 'AY0042' },
+  { id: 'flight-rome', day: 2, city: '헬싱키 · 로마', type: 'flight', status: 'confirmed', startTime: '07:25', endTime: '09:55', title: '헬싱키 → 로마', detail: '로마 피우미치노 공항 T3 도착', service: 'AY1761', voucher: true },
+  { id: 'rome-in', day: 2, city: '로마', type: 'lodging', status: 'pending', title: '로마 숙소 체크인', detail: '12/10–13 · 3박', voucher: true },
+  { id: 'rome-out', day: 5, city: '로마', type: 'lodging', status: 'pending', title: '로마 숙소 체크아웃' },
+  { id: 'train-florence', day: 5, city: '로마 · 피렌체', type: 'train', status: 'pending', title: '로마 → 피렌체', detail: '기차 시간 및 예매 미정', voucher: true },
+  { id: 'florence-in', day: 5, city: '피렌체', type: 'lodging', status: 'pending', title: '피렌체 숙소 체크인', detail: '12/13–16 · 3박', voucher: true },
+  { id: 'florence-out', day: 8, city: '피렌체', type: 'lodging', status: 'pending', title: '피렌체 숙소 체크아웃' },
+  { id: 'train-milan', day: 8, city: '피렌체 · 밀라노', type: 'train', status: 'pending', title: '피렌체 → 밀라노', detail: '기차 시간 및 예매 미정', voucher: true },
+  { id: 'milan-in', day: 8, city: '밀라노', type: 'lodging', status: 'pending', title: '밀라노 숙소 체크인', detail: '12/16–17 · 1박', voucher: true },
+  { id: 'milan-out', day: 9, city: '밀라노', type: 'lodging', status: 'pending', title: '밀라노 숙소 체크아웃', detail: '오전 · 시간 미정' },
+  { id: 'flight-hel', day: 9, city: '밀라노 · 헬싱키', type: 'flight', status: 'confirmed', startTime: '19:00', endTime: '23:05', title: '밀라노 → 헬싱키', detail: '밀라노 말펜사 공항 T1 출발', service: 'AY1756', voucher: true },
+  { id: 'airport-wait', day: 9, city: '헬싱키', type: 'wait', status: 'pending', startTime: '23:05', title: '헬싱키 공항 심야 대기', detail: '다음 날 04:52 기차까지 · 5시간 47분' },
+  { id: 'airport-wait-next', day: 10, city: '헬싱키', type: 'wait', status: 'pending', startTime: '00:00', endTime: '04:52', title: '헬싱키 공항 심야 대기', detail: '전날 23:05부터 이어지는 일정' },
+  { id: 'train-rov', day: 10, city: '헬싱키 · 로바니에미', type: 'train', status: 'confirmed', startTime: '04:52', endTime: '14:41', title: '헬싱키 공항 → 로바니에미', detail: 'VR 기차', voucher: true },
+  { id: 'rov-in-first', day: 10, city: '로바니에미', type: 'lodging', status: 'confirmed', title: 'Hostel Café Koti 체크인', detail: '12/18–19 · 1박', voucher: true },
+  { id: 'rov-out-first', day: 11, city: '로바니에미', type: 'lodging', status: 'confirmed', title: 'Hostel Café Koti 체크아웃' },
+  { id: 'rov-gap', day: 11, city: '로바니에미', type: 'lodging', status: 'urgent', title: '로바니에미 숙소 예약 필요', detail: '12/19–20 · 1박 공백', voucher: true },
+  { id: 'rov-in-second', day: 12, city: '로바니에미', type: 'lodging', status: 'confirmed', title: 'Hostel Café Koti 체크인', detail: '12/20–21 · 1박', voucher: true },
+  { id: 'rov-out-second', day: 13, city: '로바니에미', type: 'lodging', status: 'confirmed', title: 'Hostel Café Koti 체크아웃' },
+  { id: 'train-hel', day: 13, city: '로바니에미 · 헬싱키', type: 'train', status: 'confirmed', startTime: '13:02', endTime: '21:39', title: '로바니에미 → 헬싱키', detail: 'VR 기차', voucher: true },
+  { id: 'hel-in', day: 13, city: '헬싱키', type: 'lodging', status: 'pending', title: '헬싱키 숙소 체크인', detail: '12/21–22 · 1박 · 중앙역 인근', voucher: true },
+  { id: 'hel-out', day: 14, city: '헬싱키', type: 'lodging', status: 'pending', title: '헬싱키 숙소 체크아웃' },
+  { id: 'flight-home', day: 14, city: '헬싱키', type: 'flight', status: 'confirmed', startTime: '17:35', title: '헬싱키 → 인천', detail: '다음 날 12:25 도착', service: 'AY0041', voucher: true },
+  { id: 'arrival-icn', day: 15, city: '인천', type: 'flight', status: 'confirmed', startTime: '12:25', title: '인천 도착', service: 'AY0041' },
+]
+
+export const scheduleSeed: ScheduleItem[] = items.map((item, order) => ({
+  ...item,
+  date: tripDays[item.day - 1].date,
+  order,
+  updatedAt: 0,
+}))

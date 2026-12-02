@@ -12,11 +12,15 @@ const station: Place = { city: '헬싱키', title: 'Helsinki Central Railway Sta
 const rovStation: Place = { city: '로바니에미', title: 'Rovaniemi Railway Station', point: [25.697, 66.497] }
 const koti: Place = { city: '로바니에미', title: 'Hostel Café Koti', point: [25.732, 66.500] }
 const fco: Place = { city: '로마', title: 'Rome Fiumicino Airport Terminal 3', point: [12.251, 41.795] }
+const romeHello: Place = { city: '로마', title: 'The RomeHello', point: [12.4942, 41.9034] }
+const lisaHouse: Place = { city: '피렌체', title: '리사하우스 2호점', point: [11.2441, 43.7795] }
 const mxp: Place = { city: '밀라노', title: 'Milan Malpensa Airport Terminal 1', point: [8.711, 45.631] }
 
 const knownPlaces: Record<string, Place[]> = {
   'flight-out': [icn], 'arrival-hel': [hel], 'flight-rome': [hel, fco],
   'flight-hel': [mxp, hel], 'airport-wait': [hel], 'airport-wait-next': [hel],
+  'rome-in': [romeHello], 'rome-out': [romeHello],
+  'florence-in': [lisaHouse], 'florence-out': [lisaHouse],
   'train-rov': [hel, rovStation], 'train-hel': [rovStation, station],
   'rov-in-first': [koti], 'rov-out-first': [koti], 'rov-in-second': [koti], 'rov-out-second': [koti],
   'flight-home': [hel], 'arrival-icn': [icn],

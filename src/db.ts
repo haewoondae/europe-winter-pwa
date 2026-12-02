@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie'
-import { checklistGroups, type Attachment, type ChecklistItem, type Expense } from './models'
+import { type Attachment, type ChecklistItem, type Expense } from './models'
+import { packingItems } from './packing'
 import { scheduleSeed, type ScheduleItem } from './trip'
 
 interface Setting {
@@ -36,6 +37,13 @@ db.version(3).stores({}).upgrade(async (transaction) => {
   }
 })
 
+db.version(4).stores({}).upgrade(async (transaction) => {
+  const checklist = transaction.table<ChecklistItem, string>('checklist')
+  const existing = await checklist.toArray()
+  const texts = new Set(existing.map((item) => item.text.trim()))
+  await checklist.bulkAdd(packingItems.filter((item) => !texts.has(item.text)))
+})
+
 db.on('populate', async () => {
   await db.schedule.bulkAdd(scheduleSeed)
   await seedLists(db.expenses, db.checklist)
@@ -52,11 +60,7 @@ async function seedLists(expenses: typeof db.expenses, checklist: typeof db.chec
     ...expense, currency: 'EUR', paymentStatus: 'paid', krwAmount: null, updatedAt: 0,
     refundPolicy: expense.category === 'lodging' ? 'nonrefundable' : 'na',
   })))
-  const groups = [['여권', '항공·기차 바우처'], ['충전기', '보조 배터리', '여행용 어댑터'],
-    ['방한 장갑', '모자', '기모 양말'], ['슬리퍼', '귀마개', '자물쇠']]
-  await checklist.bulkAdd(groups.flatMap((texts, group) => texts.map((text, index) => ({
-    id: `packing-${group}-${index}`, group: checklistGroups[group], text, checked: false, updatedAt: 0,
-  }))))
+  await checklist.bulkAdd(packingItems)
 }
 
 export function changeData<T>(operation: () => Promise<T>) {

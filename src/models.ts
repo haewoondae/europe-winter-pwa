@@ -14,7 +14,7 @@ export const categories = {
 
 export const paymentLabels = { paid: '결제 완료', onsite: '현장 결제', planned: '예정' } as const
 export const refundLabels = { nonrefundable: '환불 불가', freecancel: '무료 취소', na: '해당 없음' } as const
-export const checklistGroups = ['서류', '전자기기', '방한', '호스텔'] as const
+export const checklistGroups = ['방한·컨디션', '상비약·위생', '전자기기', '의류·수면', '수납', '세면·피부', '서류·결제', '기타', '서류', '방한', '호스텔'] as const
 
 export const expenseInput = z.object({
   date: dateText,

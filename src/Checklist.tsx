@@ -39,6 +39,7 @@ export function Checklist() {
     <Feedback state={action} />
     {items && checklistGroups.map((group) => {
       const groupItems = items.filter((item) => item.group === group)
+      if (!groupItems.length) return null
       return <section key={group} className={styles.card}>
         <h3 className={styles.subtitle}>{group}</h3>
         {!groupItems.length ? <p className={styles.muted}>등록된 준비물이 없어요.</p> : <ul className={styles.list}>

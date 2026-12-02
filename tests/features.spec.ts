@@ -182,7 +182,7 @@ test('기존 1차 버전 IndexedDB의 일정은 유지되고 새 데이터가 �
   await page.getByRole('link', { name: '가계부' }).click()
   await expect(page.getByText('VR 헬싱키 → 로바니에미')).toBeVisible()
   await page.getByRole('link', { name: '준비물' }).click()
-  await expect(page.getByRole('checkbox', { name: '여권', exact: true })).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: '여권(유효기간 6개월 이상 권장)과 사본' })).toBeVisible()
 })
 
 test('가계부 CSV를 병합하고 예약 전용 파일은 검증 후 반영한다', async ({ page }, testInfo) => {

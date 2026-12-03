@@ -1,4 +1,4 @@
-import Dexie, { type EntityTable } from 'dexie'
+import Dexie, { type EntityTable, type Table } from 'dexie'
 import { type Attachment, type ChecklistItem, type Expense } from './models'
 import { packingItems } from './packing'
 import { scheduleSeed, type ScheduleItem } from './trip'
@@ -44,17 +44,22 @@ db.version(4).stores({}).upgrade(async (transaction) => {
   await checklist.bulkAdd(packingItems.filter((item) => !texts.has(item.text)))
 })
 
-db.version(5).stores({}).upgrade(async (transaction) => {
-  const schedule = transaction.table<ScheduleItem, string>('schedule')
-  const lodgingIds = new Set([
-    'rome-in', 'rome-out', 'florence-in', 'florence-out',
-    'milan-in', 'milan-out', 'rov-gap', 'hel-in', 'hel-out',
-  ])
+// 숙소 일정은 예약이 끝날 때마다 바뀌므로, 저장된 일정 행의 제목·안내·상태를 시드에 맞춰 갱신한다.
+const lodgingIds = new Set([
+  'rome-in', 'rome-out', 'florence-in', 'florence-out',
+  'milan-in', 'milan-out', 'rov-gap', 'hel-in', 'hel-out',
+])
+
+async function refreshLodging(schedule: Table<ScheduleItem, string>) {
   for (const { id, title, detail, status } of scheduleSeed) {
     if (!lodgingIds.has(id) || !(await schedule.get(id))) continue
     await schedule.update(id, { title, detail, status, updatedAt: Date.now() })
   }
-})
+}
+
+db.version(5).stores({}).upgrade((transaction) => refreshLodging(transaction.table<ScheduleItem, string>('schedule')))
+// v5를 먼저 받은 기기에도 주소·객실 안내까지 포함한 문구가 들어가도록 한 번 더 맞춘다.
+db.version(6).stores({}).upgrade((transaction) => refreshLodging(transaction.table<ScheduleItem, string>('schedule')))
 
 db.on('populate', async () => {
   await db.schedule.bulkAdd(scheduleSeed)

@@ -44,6 +44,18 @@ db.version(4).stores({}).upgrade(async (transaction) => {
   await checklist.bulkAdd(packingItems.filter((item) => !texts.has(item.text)))
 })
 
+db.version(5).stores({}).upgrade(async (transaction) => {
+  const schedule = transaction.table<ScheduleItem, string>('schedule')
+  const lodgingIds = new Set([
+    'rome-in', 'rome-out', 'florence-in', 'florence-out',
+    'milan-in', 'milan-out', 'rov-gap', 'hel-in', 'hel-out',
+  ])
+  for (const { id, title, detail, status } of scheduleSeed) {
+    if (!lodgingIds.has(id) || !(await schedule.get(id))) continue
+    await schedule.update(id, { title, detail, status, updatedAt: Date.now() })
+  }
+})
+
 db.on('populate', async () => {
   await db.schedule.bulkAdd(scheduleSeed)
   await seedLists(db.expenses, db.checklist)

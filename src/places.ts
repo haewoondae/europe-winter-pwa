@@ -13,7 +13,11 @@ const rovStation: Place = { city: '로바니에미', title: 'Rovaniemi Railway S
 const koti: Place = { city: '로바니에미', title: 'Hostel Café Koti', point: [25.732, 66.500] }
 const fco: Place = { city: '로마', title: 'Rome Fiumicino Airport Terminal 3', point: [12.251, 41.795] }
 const romeHello: Place = { city: '로마', title: 'The RomeHello', point: [12.4942, 41.9034] }
+const cipro: Place = { city: '로마', title: 'Cipro Metro Station (바티칸 투어 미팅)', point: [12.4471862, 41.9076021] }
+const hotelGalles: Place = { city: '로마', title: 'Hotel Galles, Viale Castro Pretorio 66 (토스카나 투어 미팅)', point: [12.5059467, 41.9045137] }
+const firenzeSmn: Place = { city: '피렌체', title: 'Firenze Santa Maria Novella', point: [11.2476522, 43.7753392] }
 const lisaHouse: Place = { city: '피렌체', title: '리사하우스 2호점', point: [11.2441, 43.7795] }
+const milanoCentrale: Place = { city: '밀라노', title: 'Milano Centrale', point: [9.2060969, 45.4839709] }
 const anticoCortile: Place = { city: '밀라노', title: 'B&B Antico Cortile, Viale Monza 26, Milano', point: [9.2179524, 45.4897782] }
 const mxp: Place = { city: '밀라노', title: 'Milan Malpensa Airport Terminal 1', point: [8.711, 45.631] }
 const dianaPark: Place = { city: '헬싱키', title: 'Hostel Diana Park, Uudenmaankatu 9, Helsinki', point: [24.9418501, 60.1649831] }
@@ -21,8 +25,10 @@ const dianaPark: Place = { city: '헬싱키', title: 'Hostel Diana Park, Uudenma
 const knownPlaces: Record<string, Place[]> = {
   'flight-out': [icn], 'arrival-hel': [hel], 'flight-rome': [hel, fco],
   'flight-hel': [mxp, hel], 'airport-wait': [hel], 'airport-wait-next': [hel],
-  'rome-in': [romeHello], 'rome-out': [romeHello],
+  'rome-in': [romeHello], 'vatican-tour': [cipro], 'rome-out': [romeHello],
+  'train-florence': [hotelGalles, firenzeSmn],
   'florence-in': [lisaHouse], 'florence-out': [lisaHouse],
+  'train-milan': [firenzeSmn, milanoCentrale],
   'milan-in': [anticoCortile], 'milan-out': [anticoCortile],
   'hel-in': [dianaPark], 'hel-out': [dianaPark],
   'train-rov': [hel, rovStation], 'train-hel': [rovStation, station],

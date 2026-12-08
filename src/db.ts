@@ -1,6 +1,6 @@
 import Dexie, { type EntityTable, type Table } from 'dexie'
 import { type Attachment, type ChecklistItem, type Expense } from './models'
-import { packingItems } from './packing'
+import { addedPackingIds, packingItems } from './packing'
 import { scheduleSeed, type ScheduleItem } from './trip'
 
 interface Setting {
@@ -102,6 +102,20 @@ db.version(7).stores({}).upgrade(async (transaction) => {
       await expenses.put({ ...expense, updatedAt: now })
     }
   }
+})
+
+// 2026-12-08 준비물 목록에 추가된 8개를 이미 설치된 기기에도 반영한다.
+// 기존 항목의 ID·체크 상태는 건드리지 않고, 같은 ID나 같은 이름이 이미 있으면 넣지 않는다.
+const addedPacking = new Set(addedPackingIds)
+
+db.version(8).stores({}).upgrade(async (transaction) => {
+  const checklist = transaction.table<ChecklistItem, string>('checklist')
+  const existing = await checklist.toArray()
+  const ids = new Set(existing.map((item) => item.id))
+  const texts = new Set(existing.map((item) => item.text.trim()))
+  const now = Date.now()
+  const missing = packingItems.filter((item) => addedPacking.has(item.id) && !ids.has(item.id) && !texts.has(item.text))
+  if (missing.length) await checklist.bulkAdd(missing.map((item) => ({ ...item, updatedAt: now })))
 })
 
 db.on('populate', async () => {

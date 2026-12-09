@@ -118,6 +118,20 @@ db.version(8).stores({}).upgrade(async (transaction) => {
   if (missing.length) await checklist.bulkAdd(missing.map((item) => ({ ...item, updatedAt: now })))
 })
 
+// 2026-12-09 준비물 목록에 추가된 수영복·안경닦이만 골라 넣는다.
+// 기존 항목의 ID·체크 상태는 건드리지 않고, 같은 ID나 같은 이름이 이미 있으면 넣지 않는다.
+const addedPacking9 = new Set(['packing-2026-3-9', 'packing-2026-7-7'])
+
+db.version(9).stores({}).upgrade(async (transaction) => {
+  const checklist = transaction.table<ChecklistItem, string>('checklist')
+  const existing = await checklist.toArray()
+  const ids = new Set(existing.map((item) => item.id))
+  const texts = new Set(existing.map((item) => item.text.trim()))
+  const now = Date.now()
+  const missing = packingItems.filter((item) => addedPacking9.has(item.id) && !ids.has(item.id) && !texts.has(item.text))
+  if (missing.length) await checklist.bulkAdd(missing.map((item) => ({ ...item, updatedAt: now })))
+})
+
 db.on('populate', async () => {
   await db.schedule.bulkAdd(scheduleSeed)
   await seedLists(db.expenses, db.checklist)

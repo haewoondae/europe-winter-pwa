@@ -63,7 +63,9 @@ db.version(6).stores({}).upgrade((transaction) => refreshLodging(transaction.tab
 
 const seedExpenses: Expense[] = [
   { id: 'flight-finnair', date: '2026-12-09', title: '핀에어 다구간 항공권', category: 'flight', currency: 'KRW', amount: 1207700, paymentStatus: 'paid', refundPolicy: 'na', note: '마이리얼트립 · 위탁 23kg 포함 · 신한카드 일시불', updatedAt: 0, krwAmount: 1207700 },
+  { id: 'prep-neckpillow', date: '2026-12-05', title: '실버채 목베개', category: 'prep', currency: 'KRW', amount: 37800, paymentStatus: 'paid', refundPolicy: 'na', note: '쿠팡 구매 (12/5 수령 · 후기 페이백 5,000원 별도)', updatedAt: 0, krwAmount: 37800 },
   { id: 'prep-esim', date: '2026-12-07', title: '유심사 유럽 33개국 eSIM 13일 무제한', category: 'prep', currency: 'KRW', amount: 41580, paymentStatus: 'paid', refundPolicy: 'freecancel', note: '네이버페이 머니 결제 · 30일 이내 환불 가능', updatedAt: 0, krwAmount: 41580 },
+  { id: 'prep-insurance', date: '2026-12-09', title: '카카오페이손해보험 해외여행보험', category: 'prep', currency: 'KRW', amount: 9430, paymentStatus: 'paid', refundPolicy: 'na', note: '해외여행보험(이탈리아) · 카카오페이머니 결제', updatedAt: 0, krwAmount: 9430 },
   { id: 'rome-stay', date: '2026-12-10', title: 'The RomeHello 3박', category: 'lodging', currency: 'KRW', amount: 161870, paymentStatus: 'paid', refundPolicy: 'nonrefundable', note: '아고다 · 4베드 혼성 도미토리 1인 · 조식 포함', updatedAt: 0, krwAmount: 161870 },
   { id: 'rome-tax', date: '2026-12-10', title: 'The RomeHello 숙박세 (1박 €3.50)', category: 'lodging', currency: 'EUR', amount: 10.5, paymentStatus: 'onsite', refundPolicy: 'na', note: '체크인 시 현장 결제 · 3박', updatedAt: 0, krwAmount: null },
   { id: 'vatican-tour', date: '2026-12-11', title: '바티칸 패스트트랙 투어 (유로자전거나라)', category: 'ticket', currency: 'KRW', amount: 69000, paymentStatus: 'paid', refundPolicy: 'na', note: '마이리얼트립 기본가 기준 (실제 결제액 확인 필요)', updatedAt: 0, krwAmount: 69000 },
@@ -130,6 +132,19 @@ db.version(9).stores({}).upgrade(async (transaction) => {
   const now = Date.now()
   const missing = packingItems.filter((item) => addedPacking9.has(item.id) && !ids.has(item.id) && !texts.has(item.text))
   if (missing.length) await checklist.bulkAdd(missing.map((item) => ({ ...item, updatedAt: now })))
+})
+
+// 2026-12-09 추가된 여행자보험·목베개 지출을 이미 설치된 기기에도 넣는다.
+// 기존 지출의 ID·결제 상태·메모는 건드리지 않고, 같은 ID가 이미 있을 때만 건너뛴다.
+const addedExpenses10 = ['prep-insurance', 'prep-neckpillow']
+
+db.version(10).stores({}).upgrade(async (transaction) => {
+  const expenses = transaction.table<Expense, string>('expenses')
+  const now = Date.now()
+  for (const expense of seedExpenses) {
+    if (!addedExpenses10.includes(expense.id)) continue
+    if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
+  }
 })
 
 db.on('populate', async () => {

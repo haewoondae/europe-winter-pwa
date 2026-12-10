@@ -5,6 +5,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { FileSource, PMTiles, Protocol } from 'pmtiles'
 import { cachedMap, mapArchive, saveMap } from './map-storage'
 import { getPlaces, mapCities, type MapCity, type Point } from './places'
+import { wishCategories, wishCategoryMap, wishList, wishMapsUrl, type RomeWish, type WishCategory } from './rome-wishlist'
 import type { ScheduleItem } from './trip'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import styles from './Forms.module.css'
@@ -16,6 +17,8 @@ addProtocol('pmtiles', protocol.tile)
 
 type Location = { item: ScheduleItem, title: string, point: Point }
 const selectItem = (item: ScheduleItem) => `/?day=${item.day}&item=${encodeURIComponent(item.id)}`
+const allCategories = wishCategories.map(({ id }) => id)
+const noWishes: RomeWish[] = []
 
 export default function TravelMap({ items, cityNames, day, online }: {
   items: ScheduleItem[], cityNames: string, day: number, online: boolean,
@@ -26,10 +29,21 @@ export default function TravelMap({ items, cityNames, day, online }: {
   const [storageReady, setStorageReady] = useState(false)
   const [progress, setProgress] = useState<{ received: number, total: number }>()
   const [downloadError, setDownloadError] = useState(false)
+  const [wishPinsOn, setWishPinsOn] = useState(true)
+  const [wishCats, setWishCats] = useState<WishCategory[]>(allCategories)
+  const [activeWishId, setActiveWishId] = useState<string>()
+  const [wishFocus, setWishFocus] = useState<{ id: string, seq: number }>()
   const city = mapCities.find(({ id }) => id === selected) ?? mapCities[0]
   const locations = useMemo(() => items.flatMap((item) => getPlaces(item)
     .filter((place) => place.city.includes(city.name))
     .map(({ title, point }) => ({ item, title, point }))), [city.name, items])
+  const isRome = city.id === 'rome'
+  const shownWishes = useMemo(() => isRome && wishPinsOn
+    ? wishList.filter(({ category }) => wishCats.includes(category))
+    : noWishes, [isRome, wishPinsOn, wishCats])
+  const allCatsOn = wishCats.length === allCategories.length
+  const mapReady = storageReady && (online || Boolean(saved[city.id]))
+  const activeWish = shownWishes.find(({ id }) => id === activeWishId)
 
   useEffect(() => {
     let mounted = true
@@ -43,6 +57,10 @@ export default function TravelMap({ items, cityNames, day, online }: {
     return () => { mounted = false }
   }, [])
 
+  useEffect(() => {
+    if (activeWishId && !shownWishes.some(({ id }) => id === activeWishId)) setActiveWishId(undefined)
+  }, [activeWishId, shownWishes])
+
   async function download() {
     setDownloadError(false)
     setProgress({ received: 0, total: 0 })
@@ -55,6 +73,11 @@ export default function TravelMap({ items, cityNames, day, online }: {
     } finally {
       setProgress(undefined)
     }
+  }
+
+  function showWish(id: string) {
+    setActiveWishId(id)
+    setWishFocus((current) => ({ id, seq: (current?.seq ?? 0) + 1 }))
   }
 
   return <section className={styles.stack}>
@@ -81,9 +104,52 @@ export default function TravelMap({ items, cityNames, day, online }: {
       </div>}
       {downloadError && <p className={styles.error} role="alert">지도 파일이나 기기의 저장 공간을 확인해 주세요.</p>}
     </div>
-    {storageReady && (online || saved[city.id])
-      ? <Basemap key={`${city.id}-${Boolean(saved[city.id])}`} city={city} locations={locations} saved={Boolean(saved[city.id])} />
-      : <p className={styles.muted}>{online ? '지도 저장 상태를 확인하는 중이에요.' : '온라인에서 이 도시의 지도를 먼저 받아 주세요.'}</p>}
+    {isRome && mapReady && <div className={styles.card}>
+      <div className={styles.between}>
+        <div>
+          <h3 className={styles.subtitle}>로마 할 것 핀</h3>
+          <p className={styles.muted}>3일 체크리스트 {wishList.length}곳 · 핀이나 목록을 누르면 장소 카드가 열려요</p>
+        </div>
+        <button type="button" className={wishPinsOn ? styles.button : styles.secondary} aria-pressed={wishPinsOn}
+          onClick={() => setWishPinsOn((on) => !on)}>{wishPinsOn ? '핀 끄기' : '핀 켜기'}</button>
+      </div>
+      {wishPinsOn && <div className={styles.chips} role="group" aria-label="로마 할 것 분류">
+        <button type="button" className={`${styles.chip} ${allCatsOn ? styles.chipOn : ''}`} aria-pressed={allCatsOn}
+          onClick={() => setWishCats(allCatsOn ? [] : allCategories)}>전체</button>
+        {wishCategories.map(({ id, label, color }) => {
+          const on = wishCats.includes(id)
+          return <button type="button" key={id} className={`${styles.chip} ${on ? styles.chipOn : ''}`} aria-pressed={on}
+            onClick={() => setWishCats((current) => on ? current.filter((each) => each !== id) : [...current, id])}>
+            <span className={mapStyles.chipDot} style={{ background: on ? '#fff' : color }} />{label}
+          </button>
+        })}
+      </div>}
+    </div>}
+    {mapReady
+      ? <Basemap key={`${city.id}-${Boolean(saved[city.id])}`} city={city} locations={locations} saved={Boolean(saved[city.id])}
+        wishes={isRome ? wishList : noWishes} shownWishes={shownWishes} activeWish={activeWish} focus={wishFocus}
+        onSelectWish={setActiveWishId} onCloseWish={() => setActiveWishId(undefined)} />
+      : <p className={styles.muted}>{storageReady ? '온라인에서 이 도시의 지도를 먼저 받아 주세요.' : '지도 저장 상태를 확인하는 중이에요.'}</p>}
+    {isRome && mapReady && <section className={styles.card} aria-label="로마 할 것 목록">
+      <div className={styles.between}>
+        <h3 className={styles.subtitle}>로마 할 것</h3>
+        <span className={styles.muted}>{shownWishes.length}곳</span>
+      </div>
+      {shownWishes.length === 0
+        ? <p className={styles.muted}>켜 둔 분류가 없어요. 위에서 분류를 골라 주세요.</p>
+        : wishCategories.filter(({ id }) => shownWishes.some((wish) => wish.category === id))
+          .map(({ id, label, color }) => <div className={mapStyles.wishGroup} key={id}>
+            <p className={mapStyles.wishGroupTitle}><span className={mapStyles.chipDot} style={{ background: color }} />{label}</p>
+            <ul className={styles.list}>
+              {shownWishes.filter((wish) => wish.category === id).map((wish) => <li className={styles.listRow} key={wish.id}>
+                <button type="button" className={mapStyles.wishRow} onClick={() => showWish(wish.id)}>
+                  <strong>{wish.name}</strong> <span className={mapStyles.wishRowNote}>{wish.note}</span>
+                </button>
+                <a className={styles.secondary} href={wishMapsUrl(wish)} target="_blank" rel="noopener noreferrer">지도</a>
+              </li>)}
+            </ul>
+          </div>)}
+    </section>}
     <section className={styles.card} aria-label="지도에 표시된 일정">
       <h3 className={styles.subtitle}>선택한 날의 장소</h3>
       {locations.length === 0 ? <p className={styles.muted}>이 도시에서 위치가 확인된 일정이 없어요.</p> : <ul className={styles.list}>
@@ -97,11 +163,46 @@ export default function TravelMap({ items, cityNames, day, online }: {
   </section>
 }
 
-function Basemap({ city, locations, saved }: { city: MapCity, locations: Location[], saved: boolean }) {
+function Basemap({ city, locations, saved, wishes, shownWishes, activeWish, focus, onSelectWish, onCloseWish }: {
+  city: MapCity, locations: Location[], saved: boolean, wishes: RomeWish[], shownWishes: RomeWish[],
+  activeWish?: RomeWish, focus?: { id: string, seq: number },
+  onSelectWish: (id: string) => void, onCloseWish: () => void,
+}) {
   const container = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
   const [failed, setFailed] = useState(false)
   const [rendered, setRendered] = useState<{ tiles: number, labels: number }>()
+  const mapRef = useRef<MapLibreMap | null>(null)
+  const wishMarkers = useRef(new Map<string, Marker>())
+  const wishesRef = useRef(wishes)
+  const shownRef = useRef(shownWishes)
+  const activeIdRef = useRef<string | undefined>(undefined)
+  const onSelectRef = useRef(onSelectWish)
+  wishesRef.current = wishes
+  shownRef.current = shownWishes
+  activeIdRef.current = activeWish?.id
+  onSelectRef.current = onSelectWish
+
+  function applyWishState() {
+    const shown = new Set(shownRef.current.map(({ id }) => id))
+    for (const [id, marker] of wishMarkers.current) {
+      const element = marker.getElement()
+      element.style.display = shown.has(id) ? '' : 'none'
+      element.classList.toggle(mapStyles.wishPinActive, id === activeIdRef.current)
+    }
+  }
+
+  useEffect(() => {
+    applyWishState()
+  }, [shownWishes, activeWish])
+
+  useEffect(() => {
+    if (!focus) return
+    const map = mapRef.current
+    const wish = wishes.find(({ id }) => id === focus.id)
+    if (!map || !wish) return
+    map.easeTo({ center: wish.point, zoom: Math.max(map.getZoom(), 14), duration: 500 })
+  }, [focus, wishes])
 
   useEffect(() => {
     if (!container.current) return
@@ -136,6 +237,7 @@ function Basemap({ city, locations, saved }: { city: MapCity, locations: Locatio
         touchPitch: false,
         attributionControl: { compact: true },
       })
+      mapRef.current = map
       map.addControl(new NavigationControl({ showCompass: false }), 'top-right')
       for (const { point, title, item } of points) {
         const pin = document.createElement('button')
@@ -145,6 +247,20 @@ function Basemap({ city, locations, saved }: { city: MapCity, locations: Locatio
         pin.addEventListener('click', () => navigate(selectItem(item)))
         new Marker({ element: pin }).setLngLat(point).addTo(map)
       }
+      for (const wish of wishesRef.current) {
+        const pin = document.createElement('button')
+        pin.className = mapStyles.wishPin
+        pin.type = 'button'
+        pin.style.setProperty('--wish', wishCategoryMap[wish.category].color)
+        pin.setAttribute('aria-label', `${wish.name} 장소 카드 열기`)
+        pin.title = `${wish.name} · ${wish.note}`
+        pin.addEventListener('click', (event) => {
+          event.stopPropagation()
+          onSelectRef.current(wish.id)
+        })
+        wishMarkers.current.set(wish.id, new Marker({ element: pin }).setLngLat(wish.point).addTo(map))
+      }
+      applyWishState()
       if (points.length >= 2) {
         const bounds = new LngLatBounds(points[0].point, points[0].point)
         for (const { point } of points) bounds.extend(point)
@@ -169,14 +285,33 @@ function Basemap({ city, locations, saved }: { city: MapCity, locations: Locatio
     })
     return () => {
       cancelled = true
+      wishMarkers.current.clear()
+      mapRef.current = null
       map?.remove()
       protocol.tiles.delete(url)
     }
   }, [city, locations, navigate, saved])
 
+  const category = activeWish ? wishCategoryMap[activeWish.category] : undefined
+
   return <section className={mapStyles.frame} aria-label={`${city.name} 지도`}>
     <div ref={container} className={mapStyles.canvas} data-tiles={rendered?.tiles} data-labels={rendered?.labels} />
     {failed && <p role="alert" className={mapStyles.fallback}>지도를 표시할 수 없어요. 온라인에서 도시 지도를 받은 뒤 다시 열어 보세요.</p>}
+    {activeWish && category && <article className={mapStyles.wishCard} aria-label={`${activeWish.name} 정보`}>
+      <div className={mapStyles.wishCardTop}>
+        <span className={mapStyles.wishDot} style={{ background: category.color }} />
+        <div className={mapStyles.wishCardText}>
+          <strong>{activeWish.name}</strong>
+          <span className={mapStyles.wishPlace}>{activeWish.place}{activeWish.address ? ` · ${activeWish.address}` : ''}</span>
+        </div>
+        <button type="button" className={mapStyles.wishClose} aria-label="장소 카드 닫기" onClick={onCloseWish}>✕</button>
+      </div>
+      <p className={mapStyles.wishNote}>{activeWish.note}</p>
+      <div className={mapStyles.wishCardFoot}>
+        <span className={styles.badge}>{category.label}</span>
+        <a className={styles.secondary} href={wishMapsUrl(activeWish)} target="_blank" rel="noopener noreferrer">Google Maps</a>
+      </div>
+    </article>}
   </section>
 }
 

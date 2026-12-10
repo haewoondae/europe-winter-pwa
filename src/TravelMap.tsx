@@ -136,7 +136,7 @@ export default function TravelMap({ items, cityNames, day, online }: {
         <span className={styles.muted}>{shownWishes.length}곳</span>
       </div>
       {shownWishes.length === 0
-        ? <p className={styles.muted}>켜 둔 분류가 없어요. 위에서 분류를 골라 주세요.</p>
+        ? <p className={styles.muted}>{wishPinsOn ? '켜 둔 분류가 없어요. 위에서 분류를 골라 주세요.' : `핀을 켜면 로마 할 것 ${wishList.length}곳이 지도에 표시돼요.`}</p>
         : wishCategories.filter(({ id }) => shownWishes.some((wish) => wish.category === id))
           .map(({ id, label, color }) => <div className={mapStyles.wishGroup} key={id}>
             <p className={mapStyles.wishGroupTitle}><span className={mapStyles.chipDot} style={{ background: color }} />{label}</p>

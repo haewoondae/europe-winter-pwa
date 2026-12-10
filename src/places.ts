@@ -17,6 +17,7 @@ const fco: Place = { city: '로마', title: 'Rome Fiumicino Airport Terminal 3',
 const romeHello: Place = { city: '로마', title: 'The RomeHello', point: [12.4942, 41.9034] }
 const cipro: Place = { city: '로마', title: 'Cipro Metro Station (바티칸 투어 미팅)', point: [12.4471862, 41.9076021] }
 const hotelGalles: Place = { city: '로마', title: 'Hotel Galles, Viale Castro Pretorio 66 (토스카나 투어 미팅)', point: [12.5059467, 41.9045137] }
+const roscioli: Place = { city: '로마', title: 'Roscioli Salumeria con Cucina, Via dei Giubbonari 21, Roma', point: [12.4742602, 41.89422] }
 const firenzeSmn: Place = { city: '피렌체', title: 'Firenze Santa Maria Novella', point: [11.2476522, 43.7753392] }
 const lisaHouse: Place = { city: '피렌체', title: '리사하우스 2호점', point: [11.2441, 43.7795] }
 const milanoCentrale: Place = { city: '밀라노', title: 'Milano Centrale', point: [9.2060969, 45.4839709] }
@@ -27,7 +28,7 @@ const dianaPark: Place = { city: '헬싱키', title: 'Hostel Diana Park, Uudenma
 const knownPlaces: Record<string, Place[]> = {
   'flight-out': [icn], 'arrival-hel': [hel], 'flight-rome': [hel, fco],
   'flight-hel': [mxp, hel], 'airport-wait': [hel], 'airport-wait-next': [hel],
-  'rome-in': [romeHello], 'vatican-tour': [cipro], 'rome-out': [romeHello],
+  'rome-in': [romeHello], 'vatican-tour': [cipro], 'roscioli-lunch': [roscioli], 'rome-out': [romeHello],
   'train-florence': [hotelGalles, firenzeSmn],
   'florence-in': [lisaHouse], 'florence-out': [lisaHouse],
   'train-milan': [firenzeSmn, milanoCentrale],

@@ -171,6 +171,19 @@ db.version(11).stores({}).upgrade(async (transaction) => {
   if (aurora && !(await schedule.get(aurora.id))) await schedule.put({ ...aurora, updatedAt: now })
 })
 
+// 2026-12-10 추가: 12/11 14:30 로시올리 살루메리아 점심 예약 일정.
+// 이름이 같은 일정이 이미 있으면 건너뛰어 로컬 수정을 덮어쓰지 않는다.
+const addedSchedule12 = ['roscioli-lunch']
+
+db.version(12).stores({}).upgrade(async (transaction) => {
+  const schedule = transaction.table<ScheduleItem, string>('schedule')
+  const now = Date.now()
+  for (const item of scheduleSeed) {
+    if (!addedSchedule12.includes(item.id)) continue
+    if (!(await schedule.get(item.id))) await schedule.put({ ...item, updatedAt: now })
+  }
+})
+
 db.on('populate', async () => {
   await db.schedule.bulkAdd(scheduleSeed)
   await seedLists(db.expenses, db.checklist)

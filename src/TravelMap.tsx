@@ -201,7 +201,7 @@ function Basemap({ city, locations, saved, wishes, shownWishes, activeWish, focu
     const map = mapRef.current
     const wish = wishes.find(({ id }) => id === focus.id)
     if (!map || !wish) return
-    map.easeTo({ center: wish.point, zoom: Math.max(map.getZoom(), 14), duration: 500 })
+    map.easeTo({ center: wish.point, zoom: Math.max(map.getZoom(), 14), offset: [0, 48], duration: 500 })
   }, [focus, wishes])
 
   useEffect(() => {

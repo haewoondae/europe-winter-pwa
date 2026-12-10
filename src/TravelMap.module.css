@@ -19,9 +19,9 @@
 }
 .wishCard {
   position: absolute;
+  top: 8px;
   left: 8px;
-  right: 8px;
-  bottom: 8px;
+  right: 52px;
   display: grid;
   gap: 6px;
   padding: 10px 11px;

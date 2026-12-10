@@ -18,6 +18,12 @@ const romeHello: Place = { city: '로마', title: 'The RomeHello', point: [12.49
 const cipro: Place = { city: '로마', title: 'Cipro Metro Station (바티칸 투어 미팅)', point: [12.4471862, 41.9076021] }
 const hotelGalles: Place = { city: '로마', title: 'Hotel Galles, Viale Castro Pretorio 66 (토스카나 투어 미팅)', point: [12.5059467, 41.9045137] }
 const roscioli: Place = { city: '로마', title: 'Roscioli Salumeria con Cucina, Via dei Giubbonari 21, Roma', point: [12.4742602, 41.89422] }
+const pincio: Place = { city: '로마', title: 'Terrazza del Pincio, Piazzale Napoleone I, Roma', point: [12.4784418, 41.9111966] }
+const trevi: Place = { city: '로마', title: 'Fontana di Trevi, Roma', point: [12.4832848, 41.9009778] }
+const pantheon: Place = { city: '로마', title: 'Pantheon, Piazza della Rotonda, Roma', point: [12.4768334, 41.898616] }
+const navona: Place = { city: '로마', title: 'Piazza Navona, Roma', point: [12.4731178, 41.8989282] }
+const fatamorgana: Place = { city: '로마', title: 'Fatamorgana Chiavari, Via dei Chiavari 37A, Roma', point: [12.4742311, 41.8947225] }
+const colosseo: Place = { city: '로마', title: 'Colosseo, Piazza del Colosseo, Roma', point: [12.491903, 41.8909421] }
 const firenzeSmn: Place = { city: '피렌체', title: 'Firenze Santa Maria Novella', point: [11.2476522, 43.7753392] }
 const lisaHouse: Place = { city: '피렌체', title: '리사하우스 2호점', point: [11.2441, 43.7795] }
 const milanoCentrale: Place = { city: '밀라노', title: 'Milano Centrale', point: [9.2060969, 45.4839709] }
@@ -28,7 +34,9 @@ const dianaPark: Place = { city: '헬싱키', title: 'Hostel Diana Park, Uudenma
 const knownPlaces: Record<string, Place[]> = {
   'flight-out': [icn], 'arrival-hel': [hel], 'flight-rome': [hel, fco],
   'flight-hel': [mxp, hel], 'airport-wait': [hel], 'airport-wait-next': [hel],
-  'rome-in': [romeHello], 'vatican-tour': [cipro], 'roscioli-lunch': [roscioli], 'rome-out': [romeHello],
+  'rome-in': [romeHello], 'vatican-tour': [cipro], 'rome-out': [romeHello],
+  'rome-pincio': [pincio], 'rome-trevi': [trevi], 'rome-pantheon': [pantheon], 'rome-navona': [navona],
+  'rome-roscioli-dinner': [roscioli], 'rome-fatamorgana': [fatamorgana], 'rome-colosseo': [colosseo],
   'train-florence': [hotelGalles, firenzeSmn],
   'florence-in': [lisaHouse], 'florence-out': [lisaHouse],
   'train-milan': [firenzeSmn, milanoCentrale],

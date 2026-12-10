@@ -69,6 +69,10 @@ const seedExpenses: Expense[] = [
   { id: 'rome-stay', date: '2026-12-10', title: 'The RomeHello 3박', category: 'lodging', currency: 'KRW', amount: 161870, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'nonrefundable', note: '아고다 · 4베드 혼성 도미토리 1인 · 조식 포함', updatedAt: 0, krwAmount: 161870 },
   { id: 'rome-tax', date: '2026-12-10', title: 'The RomeHello 숙박세 (1박 €3.50)', category: 'lodging', currency: 'EUR', amount: 10.5, paymentStatus: 'onsite', paymentMethod: 'card', refundPolicy: 'na', note: '체크인 시 현장 결제 · 3박', updatedAt: 0, krwAmount: null },
   { id: 'rome-oste-boschetto', date: '2026-12-10', title: "L'oste del Boschetto", category: 'food', currency: 'EUR', amount: 25.5, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '그리치아, 티라미수', updatedAt: 0, krwAmount: null },
+  { id: 'rome-transit-bit100', date: '2026-12-10', title: '로마 교통카드 1회권 (ATAC BIT100) 2장', category: 'transport', currency: 'EUR', amount: 3, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '€1.50 × 2장 · 현금 구매', updatedAt: 0, krwAmount: null },
+  { id: 'rome-transit-dropticket', date: '2026-12-10', title: '로마 교통카드 1회권 (ATAC BIT100, DropTicket)', category: 'transport', currency: 'EUR', amount: 1.5, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: 'DropTicket 앱 카드 결제 · 1장', updatedAt: 0, krwAmount: null },
+  { id: 'rome-roscioli-dinner', date: '2026-12-10', title: '로시올리 살루메리아 콘 쿠치나', category: 'food', currency: 'EUR', amount: 32.5, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '카치오 에 페페·카르보나라·블랙 트러플 부라타 · 총 €65 현금을 동행과 반반 (내 몫 €32.50)', updatedAt: 0, krwAmount: null },
+  { id: 'rome-fatamorgana', date: '2026-12-10', title: 'Fatamorgana Chiavari 젤라또', category: 'food', currency: 'EUR', amount: 3.5, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: 'Via dei Chiavari 37A · 총 €7 현금을 동행과 반반 (내 몫 €3.50)', updatedAt: 0, krwAmount: null },
   { id: 'vatican-tour', date: '2026-12-11', title: '바티칸 패스트트랙 투어 (유로자전거나라)', category: 'ticket', currency: 'KRW', amount: 69000, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '마이리얼트립 기본가 기준 (실제 결제액 확인 필요)', updatedAt: 0, krwAmount: 69000 },
   { id: 'vatican-onsite', date: '2026-12-11', title: '바티칸 입장료·수신기·베드로성당', category: 'ticket', currency: 'EUR', amount: 52, paymentStatus: 'onsite', paymentMethod: 'card', refundPolicy: 'na', note: '현장 유로 현금 결제 (€45 + €7)', updatedAt: 0, krwAmount: null },
   { id: 'tuscany-tour', date: '2026-12-13', title: '토스카나 샌딩 투어 (로마 → 피렌체)', category: 'ticket', currency: 'KRW', amount: 169000, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '마이리얼트립 도슨트트래블 · 네이버페이 결제', updatedAt: 0, krwAmount: 169000 },
@@ -194,6 +198,44 @@ db.version(13).stores({}).upgrade(async (transaction) => {
   const now = Date.now()
   for (const expense of seedExpenses) {
     if (!addedExpenses13.includes(expense.id)) continue
+    if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
+  }
+})
+
+// 2026-12-10 밤: 바티칸 투어를 12/11(금) → 12/12(토)로 옴기고, 취소한 12/11 로시올리 점심 예약을 지운다.
+// 12/10 로마에서 실제로 간 곳 7곳을 시간 순서대로 넣고, 12/10 지출 4건(교통 2건·로시올리·젤라또)도 함께 반영한다.
+// 일정 순서(order)는 12/10 항목을 끼워 넣느라 뒤 항목이 밀리므로 시드 순서로 다시 매긴다.
+// 같은 ID가 이미 있으면 건너뛰어 로컬 수정을 덮어쓰지 않는다.
+const addedSchedule14 = [
+  'rome-pincio', 'rome-trevi', 'rome-pantheon', 'rome-navona',
+  'rome-roscioli-dinner', 'rome-fatamorgana', 'rome-colosseo',
+]
+const addedExpenses14 = [
+  'rome-transit-bit100', 'rome-transit-dropticket', 'rome-roscioli-dinner', 'rome-fatamorgana',
+]
+
+db.version(14).stores({}).upgrade(async (transaction) => {
+  const schedule = transaction.table<ScheduleItem, string>('schedule')
+  const expenses = transaction.table<Expense, string>('expenses')
+  const now = Date.now()
+  for (const item of scheduleSeed) {
+    const existing = await schedule.get(item.id)
+    if (!existing) continue
+    const changes: Partial<ScheduleItem> = {}
+    if (existing.order !== item.order) changes.order = item.order
+    if (item.id === 'vatican-tour' && (existing.day !== item.day || existing.date !== item.date)) {
+      changes.day = item.day
+      changes.date = item.date
+    }
+    if (Object.keys(changes).length) await schedule.update(item.id, { ...changes, updatedAt: now })
+  }
+  await schedule.delete('roscioli-lunch')
+  for (const item of scheduleSeed) {
+    if (!addedSchedule14.includes(item.id)) continue
+    if (!(await schedule.get(item.id))) await schedule.put({ ...item, updatedAt: now })
+  }
+  for (const expense of seedExpenses) {
+    if (!addedExpenses14.includes(expense.id)) continue
     if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
   }
 })

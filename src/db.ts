@@ -68,6 +68,7 @@ const seedExpenses: Expense[] = [
   { id: 'prep-insurance', date: '2026-12-09', title: '카카오페이손해보험 해외여행보험', category: 'prep', currency: 'KRW', amount: 9430, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '해외여행보험(이탈리아) · 카카오페이머니 결제', updatedAt: 0, krwAmount: 9430 },
   { id: 'rome-stay', date: '2026-12-10', title: 'The RomeHello 3박', category: 'lodging', currency: 'KRW', amount: 161870, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'nonrefundable', note: '아고다 · 4베드 혼성 도미토리 1인 · 조식 포함', updatedAt: 0, krwAmount: 161870 },
   { id: 'rome-tax', date: '2026-12-10', title: 'The RomeHello 숙박세 (1박 €3.50)', category: 'lodging', currency: 'EUR', amount: 10.5, paymentStatus: 'onsite', paymentMethod: 'card', refundPolicy: 'na', note: '체크인 시 현장 결제 · 3박', updatedAt: 0, krwAmount: null },
+  { id: 'rome-oste-boschetto', date: '2026-12-10', title: "L'oste del Boschetto", category: 'food', currency: 'EUR', amount: 25.5, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '그리치아, 티라미수', updatedAt: 0, krwAmount: null },
   { id: 'vatican-tour', date: '2026-12-11', title: '바티칸 패스트트랙 투어 (유로자전거나라)', category: 'ticket', currency: 'KRW', amount: 69000, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '마이리얼트립 기본가 기준 (실제 결제액 확인 필요)', updatedAt: 0, krwAmount: 69000 },
   { id: 'vatican-onsite', date: '2026-12-11', title: '바티칸 입장료·수신기·베드로성당', category: 'ticket', currency: 'EUR', amount: 52, paymentStatus: 'onsite', paymentMethod: 'card', refundPolicy: 'na', note: '현장 유로 현금 결제 (€45 + €7)', updatedAt: 0, krwAmount: null },
   { id: 'tuscany-tour', date: '2026-12-13', title: '토스카나 샌딩 투어 (로마 → 피렌체)', category: 'ticket', currency: 'KRW', amount: 169000, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '마이리얼트립 도슨트트래블 · 네이버페이 결제', updatedAt: 0, krwAmount: 169000 },
@@ -181,6 +182,19 @@ db.version(12).stores({}).upgrade(async (transaction) => {
   for (const item of scheduleSeed) {
     if (!addedSchedule12.includes(item.id)) continue
     if (!(await schedule.get(item.id))) await schedule.put({ ...item, updatedAt: now })
+  }
+})
+
+// 2026-12-10 로마 L'oste del Boschetto 현금 지출(€25.50 · 그리치아, 티라미수)을 반영한다.
+// 같은 ID가 이미 있으면 건너뛰어 로컬 수정을 덮어쓰지 않는다.
+const addedExpenses13 = ['rome-oste-boschetto']
+
+db.version(13).stores({}).upgrade(async (transaction) => {
+  const expenses = transaction.table<Expense, string>('expenses')
+  const now = Date.now()
+  for (const expense of seedExpenses) {
+    if (!addedExpenses13.includes(expense.id)) continue
+    if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
   }
 })
 

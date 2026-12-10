@@ -110,7 +110,7 @@ export function Ledger() {
       </div>
       {data.items.length === 0 && <p className={styles.muted}>등록된 지출이 없어요.</p>}
       {data.items.length > 0 && shown.length === 0 && <p className={styles.muted}>
-        {filter === 'all' ? '전체' : paymentMethods[filter]}로 입력된 지출이 없어요.</p>}
+        {filter === 'all' ? '등록된' : paymentMethods[filter]} 지출이 없어요.</p>}
       {[...byDate].map(([date, items]) => <section className={styles.stack} key={date} aria-label={date}>
         <h4 className={styles.subtitle}><time dateTime={date}>{date}</time></h4>
         {items.map((item) => editing === item.id

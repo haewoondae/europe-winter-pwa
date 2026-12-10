@@ -13,6 +13,8 @@ export const categories = {
 } as const
 
 export const paymentLabels = { paid: '결제 완료', onsite: '현장 결제', planned: '예정' } as const
+export const paymentMethods = { card: '카드', cash: '현금' } as const
+export type PaymentMethod = keyof typeof paymentMethods
 export const refundLabels = { nonrefundable: '환불 불가', freecancel: '무료 취소', na: '해당 없음' } as const
 export const checklistGroups = ['방한·컨디션', '상비약·위생', '전자기기', '의류·수면', '수납', '세면·피부', '서류·결제', '기타', '서류', '방한', '호스텔'] as const
 
@@ -24,6 +26,8 @@ export const expenseInput = z.object({
   amount: z.number().positive().max(1e9),
   rate: z.number().positive().max(1e6).optional(),
   paymentStatus: z.enum(['paid', 'onsite', 'planned']),
+  // 결제수단은 나중에 붙은 필드라 예전 백업·CSV에는 없다. 없으면 카드로 본다.
+  paymentMethod: z.enum(['card', 'cash']).optional(),
   refundPolicy: z.enum(['nonrefundable', 'freecancel', 'na']),
   note: z.string().max(2000).optional(),
 }).refine(({ currency, amount }) => currency === 'KRW' ? Number.isInteger(amount) : Math.abs(amount * 100 - Math.round(amount * 100)) < 0.0001, {
@@ -70,6 +74,10 @@ export const scheduleSchema = z.object({
   updatedAt: timestamp,
 }).refine(({ day, date, lat, lng }) => date === `2026-12-${String(day + 8).padStart(2, '0')}`
   && (lat === undefined) === (lng === undefined))
+
+export function paymentMethodOf(item: Pick<Expense, 'paymentMethod'>): PaymentMethod {
+  return item.paymentMethod === 'cash' ? 'cash' : 'card'
+}
 
 export function toKrw({ currency, amount, rate }: Pick<Expense, 'currency' | 'amount' | 'rate'>) {
   if (currency === 'KRW') return amount

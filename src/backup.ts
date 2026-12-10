@@ -126,7 +126,7 @@ async function mergeRecords<T extends { id: string, updatedAt: number }>(table: 
 }
 
 const csvColumns = ['id', 'date', 'title', 'category', 'currency', 'amount', 'rate',
-  'krwAmount', 'paymentStatus', 'refundPolicy', 'note', 'updatedAt']
+  'krwAmount', 'paymentStatus', 'paymentMethod', 'refundPolicy', 'note', 'updatedAt']
 
 export async function makeExpenseCsv() {
   const items = await db.expenses.orderBy('date').toArray()
@@ -145,6 +145,7 @@ export async function importExpenseCsv(text: string) {
       note: row.note?.replace(/^'(?=[=+\-@\t\r])/, '') || undefined,
       amount: Number(row.amount),
       rate: row.rate?.trim() ? Number(row.rate) : undefined,
+      paymentMethod: row.paymentMethod === 'cash' ? 'cash' : row.paymentMethod === 'card' ? 'card' : undefined,
       krwAmount: null,
       updatedAt: row.updatedAt?.trim() ? Number(row.updatedAt) : Date.now(),
     })

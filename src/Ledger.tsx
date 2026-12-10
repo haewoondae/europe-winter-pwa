@@ -4,7 +4,7 @@ import { changeData, db } from './db'
 import { Feedback, useAction } from './forms'
 import { ExchangeCalc } from './ExchangeCalc'
 import {
-  categories, expenseInput, localDate, numberFormat, paymentLabels, refundLabels, toKrw, type Expense,
+  categories, expenseInput, localDate, numberFormat, paymentLabels, paymentMethodOf, paymentMethods, refundLabels, toKrw, type Expense, type PaymentMethod,
 } from './models'
 import styles from './Forms.module.css'
 
@@ -20,16 +20,29 @@ function totals(items: Expense[]) {
   return { eur: eurCents / 100, krw, missing }
 }
 
+// 전체 합계와 함께 카드·현금 각각의 합계·건수를 낸다. 결제수단이 없는 예전 지출은 카드로 센다.
+function splitByPaymentMethod(items: Expense[]) {
+  const groups: Record<PaymentMethod, Expense[]> = { card: [], cash: [] }
+  for (const item of items) groups[paymentMethodOf(item)].push(item)
+  return {
+    card: totals(groups.card), cash: totals(groups.cash),
+    count: { all: items.length, card: groups.card.length, cash: groups.cash.length },
+  }
+}
+
 export function Ledger() {
   const data = useLiveQuery(() => db.transaction('r', db.expenses, db.settings, async () => ({
     items: await db.expenses.orderBy('date').reverse().toArray(),
     rate: (await db.settings.get('defaultRate'))?.value,
   })))
   const [editing, setEditing] = useState<string | null>(null)
+  const [filter, setFilter] = useState<PaymentMethod | 'all'>('all')
   const action = useAction()
   const total = totals(data?.items ?? [])
+  const methods = splitByPaymentMethod(data?.items ?? [])
+  const shown = !data ? [] : filter === 'all' ? data.items : data.items.filter((item) => paymentMethodOf(item) === filter)
   const byDate = new Map<string, Expense[]>()
-  for (const item of data?.items ?? []) {
+  for (const item of shown) {
     const group = byDate.get(item.date)
     if (group) group.push(item)
     else byDate.set(item.date, [item])
@@ -44,6 +57,20 @@ export function Ledger() {
         <strong className={styles.amount}>{numberFormat.format(total.krw)}원</strong>
         <p className={styles.muted}>EUR 지출 €{numberFormat.format(total.eur)}
           {total.missing > 0 && ` · 환율 미입력 ${total.missing}건`}</p>
+        <ul className={styles.list} aria-label="결제수단별 합계">
+          {(['card', 'cash'] as const).map((key) => {
+            const sum = methods[key]
+            if (!methods.count[key]) return null
+            return <li className={styles.listRow} key={key}>
+              <span className={`${styles.badge} ${key === 'cash' ? styles.badgeCash : ''}`}>{paymentMethods[key]}</span>
+              <span className={styles.muted}>
+                {numberFormat.format(sum.krw)}원 환산
+                {sum.eur > 0 && ` · €${numberFormat.format(sum.eur)} 지출`}
+                {sum.missing > 0 && ` · 미환산 ${sum.missing}건`}
+              </span>
+            </li>
+          })}
+        </ul>
         {data.rate && total.missing > 0 ? <div className={styles.row}>
           <button className={styles.secondary} type="button" disabled={action.busy} onClick={() => void action.run(async () => {
             await changeData(async () => {
@@ -73,8 +100,17 @@ export function Ledger() {
       </section>
       <ExpenseForm defaultRate={data.rate} />
       <Feedback state={action} />
-      <h3 className={styles.subtitle}>지출 내역</h3>
+      <div className={styles.between}>
+        <h3 className={styles.subtitle}>지출 내역</h3>
+        <div className={styles.chips} role="group" aria-label="결제수단 필터">
+          {([['all', '전체'], ['card', '카드'], ['cash', '현금']] as const).map(([key, label]) =>
+            <button key={key} type="button" className={`${styles.chip} ${filter === key ? styles.chipOn : ''}`}
+              aria-pressed={filter === key} onClick={() => setFilter(key)}>{label} {methods.count[key]}</button>)}
+        </div>
+      </div>
       {data.items.length === 0 && <p className={styles.muted}>등록된 지출이 없어요.</p>}
+      {data.items.length > 0 && shown.length === 0 && <p className={styles.muted}>
+        {filter === 'all' ? '전체' : paymentMethods[filter]}로 입력된 지출이 없어요.</p>}
       {[...byDate].map(([date, items]) => <section className={styles.stack} key={date} aria-label={date}>
         <h4 className={styles.subtitle}><time dateTime={date}>{date}</time></h4>
         {items.map((item) => editing === item.id
@@ -86,7 +122,9 @@ export function Ledger() {
               {item.currency === 'EUR' ? `€${numberFormat.format(item.amount)}` : `${numberFormat.format(item.amount)}원`}
             </strong>
           </div>
-          <p className={styles.muted}>{categories[item.category]} · {paymentLabels[item.paymentStatus]}
+          <p className={styles.muted}>
+            <span className={`${styles.badge} ${paymentMethodOf(item) === 'cash' ? styles.badgeCash : ''}`}>{paymentMethods[paymentMethodOf(item)]}</span>{' '}
+            {categories[item.category]} · {paymentLabels[item.paymentStatus]}
             {item.refundPolicy !== 'na' && ` · ${refundLabels[item.refundPolicy]}`}
             {item.currency === 'EUR' && (item.krwAmount === null ? ' · 환율 미입력' : ` · ${numberFormat.format(item.krwAmount)}원`)}
           </p>
@@ -113,7 +151,7 @@ function ExpenseForm({ item, defaultRate, onClose }: { item?: Expense, defaultRa
     const parsed = expenseInput.safeParse({
       date: fields.get('date'), title: fields.get('title'), category: fields.get('category'), currency,
       amount: Number(fields.get('amount')), rate: currency === 'EUR' && fields.get('rate') ? Number(fields.get('rate')) : undefined,
-      paymentStatus: fields.get('paymentStatus'), refundPolicy: fields.get('refundPolicy'), note: String(fields.get('note') ?? '').trim() || undefined,
+      paymentStatus: fields.get('paymentStatus'), paymentMethod: fields.get('paymentMethod') === 'cash' ? 'cash' : 'card', refundPolicy: fields.get('refundPolicy'), note: String(fields.get('note') ?? '').trim() || undefined,
     })
     const error = parsed.success ? undefined : parsed.error.issues[0].message
     void action.run(async () => {
@@ -151,6 +189,9 @@ function ExpenseForm({ item, defaultRate, onClose }: { item?: Expense, defaultRa
       </select></label>
       <label className={styles.field}>환불 조건<select name="refundPolicy" defaultValue={item?.refundPolicy ?? 'na'}>
         {Object.entries(refundLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+      </select></label>
+      <label className={styles.field}>결제수단<select name="paymentMethod" defaultValue={item ? paymentMethodOf(item) : 'card'}>
+        {Object.entries(paymentMethods).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select></label>
     </div>
     <label className={styles.field}>메모<textarea name="note" rows={2} maxLength={2000} defaultValue={item?.note} /></label>

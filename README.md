@@ -25,7 +25,8 @@ npm run preview
 
 - **바우처 → 예약 코드 · 첨부파일**에서 예약번호·체크인 코드를 입력하고 PDF, JPG, PNG, WebP, GIF를 첨부합니다. 파일당 최대 20MB입니다. 사진은 앱 안에서 미리 보고, PDF는 브라우저의 PDF 뷰어로 열거나 기기에 저장합니다.
 - **설정 → JSON 백업 저장**은 예약 코드, 첨부, 지출, 메모, 준비물을 함께 저장합니다. 같은 ID는 더 최근 레코드가 우선인 **병합** 또는 전체 데이터를 교체하는 **덮어쓰기**를 선택할 수 있습니다. 지도는 지도 탭에서 다시 내려받습니다.
-- **가계부 CSV**는 앱이 내보낸 열 형식으로 병합할 수 있습니다. 새 항목의 필수 열은 `date,title,category,currency,amount,paymentStatus,refundPolicy`입니다. `rate`는 EUR 환율 입력이 있을 때 포함합니다. 초기 확정 EUR 지출은 환율을 지정하기 전까지 EUR 합계에만 포함됩니다.
+- **가계부 CSV**는 앱이 내보낸 열 형식으로 병합할 수 있습니다. 새 항목의 필수 열은 `date,title,category,currency,amount,paymentStatus,refundPolicy`입니다. `rate`는 EUR 환율 입력이 있을 때 포함하고, `paymentMethod`는 `card` 또는 `cash`이며 비어 있으면 카드로 봅니다. 초기 확정 EUR 지출은 환율을 지정하기 전까지 EUR 합계에만 포함됩니다.
+- **가계부의 결제수단**은 지출마다 카드/현금 중 하나를 고르고(기본 카드), 합계 카드에서 전체·카드·현금을 나눠 보여 주며, 지출 내역은 전체·카드·현금으로 걸러 봅니다.
 - 예약 코드만 넣으려면 [private-data.example.json](private-data.example.json)을 복사해 `private-data.json`을 만든 뒤 설정에서 병합합니다. 일정 ID는 [src/trip.ts](src/trip.ts)를 참조합니다.
 - **비상용 HTML 저장**은 현재 일정과 예약 정보, 긴급 연락처를 네트워크 연결이 없는 파일 하나로 만듭니다. 터미널에서도 `npm run build:emergency`로 초기 일정 HTML을, `npm run build:emergency -- private-data.json` 또는 전체 백업 경로로 예약 정보가 포함된 HTML을 만들 수 있습니다. 기본 출력은 Git에서 제외된 `local-output/`입니다.
 

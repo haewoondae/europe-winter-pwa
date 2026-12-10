@@ -51,9 +51,9 @@ const lodgingIds = new Set([
 ])
 
 async function refreshLodging(schedule: Table<ScheduleItem, string>) {
-  for (const { id, title, detail, status } of scheduleSeed) {
+  for (const { id, title, detail, status, startTime } of scheduleSeed) {
     if (!lodgingIds.has(id) || !(await schedule.get(id))) continue
-    await schedule.update(id, { title, detail, status, updatedAt: Date.now() })
+    await schedule.update(id, { title, detail, status, ...(startTime && { startTime }), updatedAt: Date.now() })
   }
 }
 
@@ -62,26 +62,28 @@ db.version(5).stores({}).upgrade((transaction) => refreshLodging(transaction.tab
 db.version(6).stores({}).upgrade((transaction) => refreshLodging(transaction.table<ScheduleItem, string>('schedule')))
 
 const seedExpenses: Expense[] = [
-  { id: 'flight-finnair', date: '2026-12-09', title: '핀에어 다구간 항공권', category: 'flight', currency: 'KRW', amount: 1207700, paymentStatus: 'paid', refundPolicy: 'na', note: '마이리얼트립 · 위탁 23kg 포함 · 신한카드 일시불', updatedAt: 0, krwAmount: 1207700 },
-  { id: 'prep-neckpillow', date: '2026-12-05', title: '실버채 목베개', category: 'prep', currency: 'KRW', amount: 37800, paymentStatus: 'paid', refundPolicy: 'na', note: '쿠팡 구매 (12/5 수령 · 후기 페이백 5,000원 별도)', updatedAt: 0, krwAmount: 37800 },
-  { id: 'prep-esim', date: '2026-12-07', title: '유심사 유럽 33개국 eSIM 13일 무제한', category: 'prep', currency: 'KRW', amount: 41580, paymentStatus: 'paid', refundPolicy: 'freecancel', note: '네이버페이 머니 결제 · 30일 이내 환불 가능', updatedAt: 0, krwAmount: 41580 },
-  { id: 'prep-insurance', date: '2026-12-09', title: '카카오페이손해보험 해외여행보험', category: 'prep', currency: 'KRW', amount: 9430, paymentStatus: 'paid', refundPolicy: 'na', note: '해외여행보험(이탈리아) · 카카오페이머니 결제', updatedAt: 0, krwAmount: 9430 },
-  { id: 'rome-stay', date: '2026-12-10', title: 'The RomeHello 3박', category: 'lodging', currency: 'KRW', amount: 161870, paymentStatus: 'paid', refundPolicy: 'nonrefundable', note: '아고다 · 4베드 혼성 도미토리 1인 · 조식 포함', updatedAt: 0, krwAmount: 161870 },
-  { id: 'rome-tax', date: '2026-12-10', title: 'The RomeHello 숙박세 (1박 €3.50)', category: 'lodging', currency: 'EUR', amount: 10.5, paymentStatus: 'onsite', refundPolicy: 'na', note: '체크인 시 현장 결제 · 3박', updatedAt: 0, krwAmount: null },
-  { id: 'vatican-tour', date: '2026-12-11', title: '바티칸 패스트트랙 투어 (유로자전거나라)', category: 'ticket', currency: 'KRW', amount: 69000, paymentStatus: 'paid', refundPolicy: 'na', note: '마이리얼트립 기본가 기준 (실제 결제액 확인 필요)', updatedAt: 0, krwAmount: 69000 },
-  { id: 'vatican-onsite', date: '2026-12-11', title: '바티칸 입장료·수신기·베드로성당', category: 'ticket', currency: 'EUR', amount: 52, paymentStatus: 'onsite', refundPolicy: 'na', note: '현장 유로 현금 결제 (€45 + €7)', updatedAt: 0, krwAmount: null },
-  { id: 'tuscany-tour', date: '2026-12-13', title: '토스카나 샌딩 투어 (로마 → 피렌체)', category: 'ticket', currency: 'KRW', amount: 169000, paymentStatus: 'paid', refundPolicy: 'na', note: '마이리얼트립 도슨트트래블 · 네이버페이 결제', updatedAt: 0, krwAmount: 169000 },
-  { id: 'tuscany-onsite', date: '2026-12-13', title: '토스카나 투어 현지 불포함', category: 'ticket', currency: 'EUR', amount: 27, paymentStatus: 'onsite', refundPolicy: 'na', note: '현장 유로 현금 (치비타 €9 + 와이너리 €15 + 수신기 €3)', updatedAt: 0, krwAmount: null },
-  { id: 'florence-stay', date: '2026-12-13', title: '피렌체 리사 하우스 3박', category: 'lodging', currency: 'KRW', amount: 202955, paymentStatus: 'paid', refundPolicy: 'na', note: '마이리얼트립 · 남성 전용 도미토리 · 무료 한식 조식', updatedAt: 0, krwAmount: 202955 },
-  { id: 'florence-tax', date: '2026-12-13', title: '리사 하우스 도시세 (1인 1박 €6)', category: 'lodging', currency: 'EUR', amount: 18, paymentStatus: 'onsite', refundPolicy: 'na', note: '체크인 시 현금 · 3박', updatedAt: 0, krwAmount: null },
-  { id: 'italo-milan', date: '2026-12-16', title: 'Italo 9928 피렌체 → 밀라노', category: 'train', currency: 'EUR', amount: 30.32, paymentStatus: 'paid', refundPolicy: 'na', note: 'Prima Business 2호차 54번 (좌석 지정 €4 포함)', updatedAt: 0, krwAmount: null },
-  { id: 'milan-stay', date: '2026-12-16', title: 'B&B Antico Cortile 1박', category: 'lodging', currency: 'KRW', amount: 93902, paymentStatus: 'paid', refundPolicy: 'freecancel', note: '아고다 · 디럭스 더블룸 · 조식 포함', updatedAt: 0, krwAmount: 93902 },
-  { id: 'milan-tax', date: '2026-12-16', title: 'B&B Antico Cortile 현장 세금·봉사료', category: 'lodging', currency: 'KRW', amount: 13676, paymentStatus: 'onsite', refundPolicy: 'na', note: '아고다 바우처 기준 (€9.50 상당) · 현장 결제', updatedAt: 0, krwAmount: 13676 },
-  { id: 'vr-out', date: '2026-12-18', title: 'VR 헬싱키 → 로바니에미', category: 'train', currency: 'EUR', amount: 102.60, paymentStatus: 'paid', refundPolicy: 'na', updatedAt: 0, krwAmount: null },
-  { id: 'koti-1', date: '2026-12-18', title: 'Hostel Café Koti 첫 숙박', category: 'lodging', currency: 'EUR', amount: 55.80, paymentStatus: 'paid', refundPolicy: 'nonrefundable', updatedAt: 0, krwAmount: null },
-  { id: 'koti-2', date: '2026-12-20', title: 'Hostel Café Koti 두 번째 숙박', category: 'lodging', currency: 'EUR', amount: 55.80, paymentStatus: 'paid', refundPolicy: 'nonrefundable', updatedAt: 0, krwAmount: null },
-  { id: 'vr-back', date: '2026-12-21', title: 'VR 로바니에미 → 헬싱키', category: 'train', currency: 'EUR', amount: 65, paymentStatus: 'paid', refundPolicy: 'na', updatedAt: 0, krwAmount: null },
-  { id: 'hel-stay', date: '2026-12-21', title: 'Hostel Diana Park 1박', category: 'lodging', currency: 'KRW', amount: 45345, paymentStatus: 'paid', refundPolicy: 'nonrefundable', note: '아고다 · 6베드 혼성 도미토리 1침대', updatedAt: 0, krwAmount: 45345 },
+  { id: 'flight-finnair', date: '2026-12-09', title: '핀에어 다구간 항공권', category: 'flight', currency: 'KRW', amount: 1207700, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '마이리얼트립 · 위탁 23kg 포함 · 신한카드 일시불', updatedAt: 0, krwAmount: 1207700 },
+  { id: 'prep-neckpillow', date: '2026-12-05', title: '실버채 목베개', category: 'prep', currency: 'KRW', amount: 37800, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '쿠팡 구매 (12/5 수령 · 후기 페이백 5,000원 별도)', updatedAt: 0, krwAmount: 37800 },
+  { id: 'prep-esim', date: '2026-12-07', title: '유심사 유럽 33개국 eSIM 13일 무제한', category: 'prep', currency: 'KRW', amount: 41580, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'freecancel', note: '네이버페이 머니 결제 · 30일 이내 환불 가능', updatedAt: 0, krwAmount: 41580 },
+  { id: 'prep-insurance', date: '2026-12-09', title: '카카오페이손해보험 해외여행보험', category: 'prep', currency: 'KRW', amount: 9430, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '해외여행보험(이탈리아) · 카카오페이머니 결제', updatedAt: 0, krwAmount: 9430 },
+  { id: 'rome-stay', date: '2026-12-10', title: 'The RomeHello 3박', category: 'lodging', currency: 'KRW', amount: 161870, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'nonrefundable', note: '아고다 · 4베드 혼성 도미토리 1인 · 조식 포함', updatedAt: 0, krwAmount: 161870 },
+  { id: 'rome-tax', date: '2026-12-10', title: 'The RomeHello 숙박세 (1박 €3.50)', category: 'lodging', currency: 'EUR', amount: 10.5, paymentStatus: 'onsite', paymentMethod: 'card', refundPolicy: 'na', note: '체크인 시 현장 결제 · 3박', updatedAt: 0, krwAmount: null },
+  { id: 'vatican-tour', date: '2026-12-11', title: '바티칸 패스트트랙 투어 (유로자전거나라)', category: 'ticket', currency: 'KRW', amount: 69000, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '마이리얼트립 기본가 기준 (실제 결제액 확인 필요)', updatedAt: 0, krwAmount: 69000 },
+  { id: 'vatican-onsite', date: '2026-12-11', title: '바티칸 입장료·수신기·베드로성당', category: 'ticket', currency: 'EUR', amount: 52, paymentStatus: 'onsite', paymentMethod: 'card', refundPolicy: 'na', note: '현장 유로 현금 결제 (€45 + €7)', updatedAt: 0, krwAmount: null },
+  { id: 'tuscany-tour', date: '2026-12-13', title: '토스카나 샌딩 투어 (로마 → 피렌체)', category: 'ticket', currency: 'KRW', amount: 169000, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '마이리얼트립 도슨트트래블 · 네이버페이 결제', updatedAt: 0, krwAmount: 169000 },
+  { id: 'tuscany-onsite', date: '2026-12-13', title: '토스카나 투어 현지 불포함', category: 'ticket', currency: 'EUR', amount: 27, paymentStatus: 'onsite', paymentMethod: 'card', refundPolicy: 'na', note: '현장 유로 현금 (치비타 €9 + 와이너리 €15 + 수신기 €3)', updatedAt: 0, krwAmount: null },
+  { id: 'florence-stay', date: '2026-12-13', title: '피렌체 리사 하우스 3박', category: 'lodging', currency: 'KRW', amount: 202955, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '마이리얼트립 · 남성 전용 도미토리 · 무료 한식 조식', updatedAt: 0, krwAmount: 202955 },
+  { id: 'florence-tax', date: '2026-12-13', title: '리사 하우스 도시세 (1인 1박 €6)', category: 'lodging', currency: 'EUR', amount: 18, paymentStatus: 'onsite', paymentMethod: 'card', refundPolicy: 'na', note: '체크인 시 현금 · 3박', updatedAt: 0, krwAmount: null },
+  { id: 'italo-milan', date: '2026-12-16', title: 'Italo 9928 피렌체 → 밀라노', category: 'train', currency: 'EUR', amount: 30.32, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: 'Prima Business 2호차 54번 (좌석 지정 €4 포함)', updatedAt: 0, krwAmount: null },
+  { id: 'milan-stay', date: '2026-12-16', title: 'B&B Antico Cortile 1박', category: 'lodging', currency: 'KRW', amount: 93902, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'freecancel', note: '아고다 · 디럭스 더블룸 · 조식 포함', updatedAt: 0, krwAmount: 93902 },
+  { id: 'milan-tax', date: '2026-12-16', title: 'B&B Antico Cortile 현장 세금·봉사료', category: 'lodging', currency: 'KRW', amount: 13676, paymentStatus: 'onsite', paymentMethod: 'card', refundPolicy: 'na', note: '아고다 바우처 기준 (€9.50 상당) · 현장 결제', updatedAt: 0, krwAmount: 13676 },
+  { id: 'vr-out', date: '2026-12-18', title: 'VR 헬싱키 → 로바니에미', category: 'train', currency: 'EUR', amount: 102.60, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', updatedAt: 0, krwAmount: null },
+  { id: 'koti-1', date: '2026-12-18', title: 'Hostel Café Koti 첫 숙박', category: 'lodging', currency: 'EUR', amount: 55.80, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'nonrefundable', updatedAt: 0, krwAmount: null },
+  { id: 'koti-2', date: '2026-12-20', title: 'Hostel Café Koti 두 번째 숙박', category: 'lodging', currency: 'EUR', amount: 55.80, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'nonrefundable', updatedAt: 0, krwAmount: null },
+  { id: 'vr-back', date: '2026-12-21', title: 'VR 로바니에미 → 헬싱키', category: 'train', currency: 'EUR', amount: 65, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', updatedAt: 0, krwAmount: null },
+  { id: 'hel-stay', date: '2026-12-21', title: 'Hostel Diana Park 1박', category: 'lodging', currency: 'KRW', amount: 45345, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'nonrefundable', note: '아고다 · 6베드 혼성 도미토리 1침대', updatedAt: 0, krwAmount: 45345 },
+  { id: 'aurora-lapland', date: '2026-12-18', title: 'Lapland Explorers 오로라 헌트 버스 투어', category: 'ticket', currency: 'EUR', amount: 95.95, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: 'Guaranteed Aurora Hunt Group Tour · €95 + 예약 수수료 €0.95 · Stripe 카드 결제 (끝자리 7777)', updatedAt: 0, krwAmount: null },
+  { id: 'rov-dorm-hilli3', date: '2026-12-19', title: 'Dorm Hilli3 (Aakenus) 1박', category: 'lodging', currency: 'EUR', amount: 75, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'nonrefundable', note: 'Best Available Rate Room Only · 공식 사이트 카드 결제 · 침구류 €15 현장 별도', updatedAt: 0, krwAmount: null },
 ]
 
 // 12/7 기준 바티칸·토스카나 투어, Italo 기차 및 누락된 가계부 지출을 반영한다.
@@ -145,6 +147,28 @@ db.version(10).stores({}).upgrade(async (transaction) => {
     if (!addedExpenses10.includes(expense.id)) continue
     if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
   }
+})
+
+// 2026-12-10 추가: 가계부 결제수단(카드/현금) 구분과, 12/18 오로라 투어·12/19 Dorm Hilli3 지출·일정.
+// 기존 지출은 결제수단이 비어 있으면 카드로 채우고, 새 지출·일정은 같은 ID가 없을 때만 넣는다.
+const addedExpenses11 = ['aurora-lapland', 'rov-dorm-hilli3']
+
+db.version(11).stores({}).upgrade(async (transaction) => {
+  const schedule = transaction.table<ScheduleItem, string>('schedule')
+  const expenses = transaction.table<Expense, string>('expenses')
+  const now = Date.now()
+  for (const expense of await expenses.toArray()) {
+    if (expense.paymentMethod !== 'card' && expense.paymentMethod !== 'cash') {
+      await expenses.update(expense.id, { paymentMethod: 'card' })
+    }
+  }
+  for (const expense of seedExpenses) {
+    if (!addedExpenses11.includes(expense.id)) continue
+    if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
+  }
+  await refreshLodging(schedule)
+  const aurora = scheduleSeed.find((item) => item.id === 'aurora-lapland')
+  if (aurora && !(await schedule.get(aurora.id))) await schedule.put({ ...aurora, updatedAt: now })
 })
 
 db.on('populate', async () => {

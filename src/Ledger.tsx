@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { changeData, db } from './db'
 import { Feedback, useAction } from './forms'
+import { ExchangeCalc } from './ExchangeCalc'
 import {
   categories, expenseInput, localDate, numberFormat, paymentLabels, refundLabels, toKrw, type Expense,
 } from './models'
@@ -36,6 +37,7 @@ export function Ledger() {
 
   return <section className={styles.stack}>
     <h2 className={styles.title}>가계부</h2>
+    <ExchangeCalc />
     {!data ? <p className={styles.muted}>지출을 불러오는 중이에요.</p> : <>
       <section className={styles.card} aria-label="지출 합계">
         <h3 className={styles.subtitle}>원화 환산 합계</h3>

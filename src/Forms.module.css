@@ -53,3 +53,66 @@
 .details { padding: 0 12px; border: 1px solid #dce5e1; border-top: 0; background: #fff; border-radius: 0 0 12px 12px; font-size: .875rem; }
 .details summary { padding: 10px 0; color: #235b4b; font-weight: 650; cursor: pointer; }
 .detailBody { display: grid; gap: 12px; padding-bottom: 12px; }
+.calcCard { background: #f5faf8; border-color: #cfe3dc; gap: 10px; }
+.calcSwitch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: none;
+  color: #235b4b;
+  font: inherit;
+  font-size: .8125rem;
+  font-weight: 650;
+  padding: 4px 2px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.calcRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.calcField {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 116px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 10px;
+  border: 1px solid #c5d7d1;
+  border-radius: 8px;
+  background: #fff;
+}
+.calcField input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 1.125rem;
+  color: #152f36;
+  padding: 8px 0;
+  font-variant-numeric: tabular-nums;
+}
+.calcUnit { font-weight: 700; color: #235b4b; }
+.calcEq { color: #6a8288; font-weight: 700; }
+.calcResult {
+  flex: 1 1 auto;
+  font-size: 1.5rem;
+  font-weight: 750;
+  letter-spacing: -.02em;
+  color: #15574a;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  border: 1px solid #c5d7d1;
+  background: #fff;
+  color: #235b4b;
+  font: inherit;
+  font-size: .8125rem;
+  font-weight: 650;
+  border-radius: 999px;
+  min-height: 34px;
+  padding: 5px 12px;
+}
+.chipOn { background: #226452; border-color: #226452; color: #fff; }

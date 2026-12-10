@@ -76,6 +76,10 @@ export function toKrw({ currency, amount, rate }: Pick<Expense, 'currency' | 'am
   return rate === undefined ? null : Math.round(amount * rate)
 }
 
+// 가계부의 유로 계산기가 쓰는 고정 기준 환율. 2026-12 ECB 평균(약 1,435원)을 반올림해
+// 1,450원으로 잡았다. 실시간 시세가 아니고, 환전·카드 수수료는 반영하지 않는다.
+export const eurKrwRate = 1_450
+
 export function localDate() {
   const date = new Date()
   return [date.getFullYear(), date.getMonth() + 1, date.getDate()]

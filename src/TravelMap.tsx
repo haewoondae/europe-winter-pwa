@@ -261,10 +261,16 @@ function Basemap({ city, locations, saved, wishes, shownWishes, activeWish, focu
         wishMarkers.current.set(wish.id, new Marker({ element: pin }).setLngLat(wish.point).addTo(map))
       }
       applyWishState()
-      if (points.length >= 2) {
-        const bounds = new LngLatBounds(points[0].point, points[0].point)
-        for (const { point } of points) bounds.extend(point)
-        map.fitBounds(bounds, { padding: 44, maxZoom: city.zoom, animate: false })
+      // 할 것 핀이 켜져 있으면 로마 시내 핀들이 한눈에 들어오도록 그 범위에 맞춘다.
+      const fitPoints = shownRef.current.length
+        ? shownRef.current.map(({ point }) => point)
+        : points.map(({ point }) => point)
+      if (fitPoints.length === 1) {
+        map.jumpTo({ center: fitPoints[0], zoom: city.zoom })
+      } else if (fitPoints.length >= 2) {
+        const bounds = new LngLatBounds(fitPoints[0], fitPoints[0])
+        for (const point of fitPoints) bounds.extend(point)
+        map.fitBounds(bounds, { padding: 44, maxZoom: shownRef.current.length ? 14 : city.zoom, animate: false })
       }
       map.on('error', ({ error }) => console.warn('지도 리소스를 불러오는 중 오류가 발생했어요.', error.message))
       const detectVisibleMap = () => {

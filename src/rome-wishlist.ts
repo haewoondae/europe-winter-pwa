@@ -1,7 +1,7 @@
 // 로마 3일 체크리스트 장소 — 지도 위에 참고용 핀으로 표시하는 정적 목록.
-// 좌표는 2026-12-10 OpenStreetMap Nominatim(건물·광장·도로 실측값)으로 확인했고, MapLibre 순서대로 [경도, 위도]다.
+// 좌표는 2026-12-10 OpenStreetMap Nominatim(건물·광장·도로 실측값)과 2026-12-11 Overpass(Piccolo Buco 노드)로 확인했고, MapLibre 순서대로 [경도, 위도]다.
 
-export type WishCategory = 'sight' | 'market' | 'music' | 'shopping' | 'gelato'
+export type WishCategory = 'sight' | 'market' | 'music' | 'shopping' | 'gelato' | 'food'
 
 export type RomeWish = {
   id: string
@@ -20,6 +20,7 @@ export const wishCategories: { id: WishCategory, label: string, color: string }[
   { id: 'music', label: '음악회', color: '#7a4ea8' },
   { id: 'shopping', label: '쇼핑', color: '#b3862a' },
   { id: 'gelato', label: '젤라또', color: '#cf4a76' },
+  { id: 'food', label: '식당', color: '#3f7a4f' },
 ]
 
 export const wishList: RomeWish[] = [
@@ -52,6 +53,9 @@ export const wishList: RomeWish[] = [
   { id: 'sordi', name: '갈레리아 알베르토 소르디', place: 'Galleria Alberto Sordi', address: 'Via del Corso', category: 'shopping', point: [12.4808438, 41.9010089], note: '비아 델 코르소 쇼핑 아케이드', mapQuery: 'Galleria Alberto Sordi, Roma' },
   { id: 'monti', name: '몬티 빈티지 거리', place: 'Via del Boschetto · Via dei Serpenti', category: 'shopping', point: [12.4901539, 41.8971837], note: '편집숍·빈티지숍 골목', mapQuery: 'Via del Boschetto, Roma' },
   { id: 'condotti', name: '비아 콘도티', place: 'Via Condotti', category: 'shopping', point: [12.4801094, 41.904992], note: '명품·남성 편집 브랜드', mapQuery: 'Via dei Condotti, Roma' },
+
+  // 식당
+  { id: 'piccolo-buco', name: '피콜로 부코', place: 'Piccolo Buco', address: 'Via del Lavatore 91', category: 'food', point: [12.4846318, 41.9013051], note: '12/11 점심 · 예약 불가 현장 웨이팅 · Burrata Margherita', mapQuery: 'Piccolo Buco, Via del Lavatore 91, Roma' },
 
   // 젤라또
   { id: 'giolitti', name: '조리띠', place: 'Giolitti', address: 'Via degli Uffici del Vicario 40', category: 'gelato', point: [12.4772481, 41.9010573], note: '판테온 옆 · ~24시', mapQuery: 'Giolitti, Via degli Uffici del Vicario 40, Roma' },

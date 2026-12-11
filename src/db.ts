@@ -88,6 +88,10 @@ const seedExpenses: Expense[] = [
   { id: 'vr-back', date: '2026-12-21', title: 'VR 로바니에미 → 헬싱키', category: 'train', currency: 'EUR', amount: 65, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', updatedAt: 0, krwAmount: null },
   { id: 'hel-stay', date: '2026-12-21', title: 'Hostel Diana Park 1박', category: 'lodging', currency: 'KRW', amount: 45345, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'nonrefundable', note: '아고다 · 6베드 혼성 도미토리 1침대', updatedAt: 0, krwAmount: 45345 },
   { id: 'aurora-lapland', date: '2026-12-18', title: 'Lapland Explorers 오로라 헌트 버스 투어', category: 'ticket', currency: 'EUR', amount: 95.95, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: 'Guaranteed Aurora Hunt Group Tour · €95 + 예약 수수료 €0.95 · Stripe 카드 결제 (끝자리 7777)', updatedAt: 0, krwAmount: null },
+  { id: 'rome-mcdonalds', date: '2026-12-11', title: '맥도날드', category: 'food', currency: 'EUR', amount: 3.4, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '간단 점심', updatedAt: 0, krwAmount: null },
+  { id: 'rome-pantheon-inside', date: '2026-12-11', title: '판테온 입장', category: 'ticket', currency: 'EUR', amount: 7, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', updatedAt: 0, krwAmount: null },
+  { id: 'rome-piccolo-buco', date: '2026-12-11', title: '피콜로 부코', category: 'food', currency: 'EUR', amount: 21, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: 'Burrata Margherita', updatedAt: 0, krwAmount: null },
+  { id: 'rome-giolitti', date: '2026-12-11', title: '지올리띠 젤라또', category: 'food', currency: 'EUR', amount: 3.8, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '라이스 젤라또', updatedAt: 0, krwAmount: null },
   { id: 'rov-dorm-hilli3', date: '2026-12-19', title: 'Dorm Hilli3 (Aakenus) 1박', category: 'lodging', currency: 'EUR', amount: 75, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'nonrefundable', note: 'Best Available Rate Room Only · 공식 사이트 카드 결제 · 침구류 €15 현장 별도', updatedAt: 0, krwAmount: null },
 ]
 
@@ -236,6 +240,35 @@ db.version(14).stores({}).upgrade(async (transaction) => {
   }
   for (const expense of seedExpenses) {
     if (!addedExpenses14.includes(expense.id)) continue
+    if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
+  }
+})
+
+// 2026-12-11 로마에서 실제로 간 곳 4곳(판테온 내부·맥도날드·피콜로 부코·지올리띠)과 지출 4건(€35.20)을 반영한다.
+// 12/11 항목을 12/10과 12/12 사이에 끼워 넣느라 뒤 항목의 순서가 밀리므로 시드 순서로 다시 매긴다.
+// 같은 ID가 이미 있으면 건너뛰어 로컬 수정을 덮어쓰지 않는다.
+const addedSchedule15 = [
+  'rome-pantheon-inside', 'rome-mcdonalds', 'rome-piccolo-buco', 'rome-giolitti',
+]
+const addedExpenses15 = [
+  'rome-mcdonalds', 'rome-pantheon-inside', 'rome-piccolo-buco', 'rome-giolitti',
+]
+
+db.version(15).stores({}).upgrade(async (transaction) => {
+  const schedule = transaction.table<ScheduleItem, string>('schedule')
+  const expenses = transaction.table<Expense, string>('expenses')
+  const now = Date.now()
+  for (const item of scheduleSeed) {
+    if (!addedSchedule15.includes(item.id)) continue
+    if (!(await schedule.get(item.id))) await schedule.put({ ...item, updatedAt: now })
+  }
+  for (const item of scheduleSeed) {
+    const existing = await schedule.get(item.id)
+    if (!existing || existing.order === item.order) continue
+    await schedule.update(item.id, { order: item.order, updatedAt: now })
+  }
+  for (const expense of seedExpenses) {
+    if (!addedExpenses15.includes(expense.id)) continue
     if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
   }
 })

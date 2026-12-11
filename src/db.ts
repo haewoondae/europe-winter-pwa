@@ -308,6 +308,22 @@ db.version(16).stores({}).upgrade(async (transaction) => {
   }
 })
 
+// 바티칸 투어 집결 시간은 이미 기기에 저장된 일정에도 07:30으로 반영한다.
+// 저장된 시간이 예전 값(07:40)일 때만 고쳐, 사용자가 직접 바꿔 둔 시간은 건드리지 않는다.
+db.version(17).stores({}).upgrade(async (transaction) => {
+  const schedule = transaction.table<ScheduleItem, string>('schedule')
+  const seed = scheduleSeed.find((item) => item.id === 'vatican-tour')
+  const existing = await schedule.get('vatican-tour')
+  if (!seed || !existing) return
+  if (existing.startTime !== '07:40' && !(existing.detail ?? '').includes('Cipro역 개찰구')) return
+  await schedule.update('vatican-tour', {
+    startTime: seed.startTime,
+    detail: seed.detail,
+    service: seed.service,
+    updatedAt: Date.now(),
+  })
+})
+
 db.on('populate', async () => {
   await db.schedule.bulkAdd(scheduleSeed)
   await seedLists(db.expenses, db.checklist)

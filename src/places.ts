@@ -26,6 +26,7 @@ const fatamorgana: Place = { city: '로마', title: 'Fatamorgana Chiavari, Via d
 const colosseo: Place = { city: '로마', title: 'Colosseo, Piazza del Colosseo, Roma', point: [12.491903, 41.8909421] }
 const piccoloBuco: Place = { city: '로마', title: 'Piccolo Buco, Via del Lavatore 91, Roma', point: [12.4846318, 41.9013051] }
 const giolitti: Place = { city: '로마', title: 'Giolitti, Via degli Uffici del Vicario 40, Roma', point: [12.4772481, 41.9010573] }
+const mrClood: Place = { city: '로마', title: 'Mr.Clood Bistrot, Via Luciano Manara 13, Roma', point: [12.470718, 41.8878793] }
 const firenzeSmn: Place = { city: '피렌체', title: 'Firenze Santa Maria Novella', point: [11.2476522, 43.7753392] }
 const lisaHouse: Place = { city: '피렌체', title: '리사하우스 2호점', point: [11.2441, 43.7795] }
 const milanoCentrale: Place = { city: '밀라노', title: 'Milano Centrale', point: [9.2060969, 45.4839709] }
@@ -40,6 +41,7 @@ const knownPlaces: Record<string, Place[]> = {
   'rome-pincio': [pincio], 'rome-trevi': [trevi], 'rome-pantheon': [pantheon], 'rome-navona': [navona],
   'rome-roscioli-dinner': [roscioli], 'rome-fatamorgana': [fatamorgana], 'rome-colosseo': [colosseo],
   'rome-pantheon-inside': [pantheon], 'rome-piccolo-buco': [piccoloBuco], 'rome-giolitti': [giolitti],
+  'rome-mrclood': [mrClood],
   'train-florence': [hotelGalles, firenzeSmn],
   'florence-in': [lisaHouse], 'florence-out': [lisaHouse],
   'train-milan': [firenzeSmn, milanoCentrale],

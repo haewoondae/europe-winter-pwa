@@ -95,6 +95,7 @@ const seedExpenses: Expense[] = [
   { id: 'rov-dorm-hilli3', date: '2026-12-19', title: 'Dorm Hilli3 (Aakenus) 1박', category: 'lodging', currency: 'EUR', amount: 75, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'nonrefundable', note: 'Best Available Rate Room Only · 공식 사이트 카드 결제 · 침구류 €15 현장 별도', updatedAt: 0, krwAmount: null },
   { id: 'rome-roscioli-forno', date: '2026-12-12', title: '안티코 포르노 로시올리 (Antico Forno Roscioli)', category: 'food', currency: 'EUR', amount: 7.3, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '점심 테이크아웃 · 피자 비앙카 100g·피자 로싸 100g·수플리 클래식 1개', updatedAt: 0, krwAmount: null },
   { id: 'rome-mart-lemonsoda', date: '2026-12-12', title: '마트 음료 (Lemonsoda)', category: 'food', currency: 'EUR', amount: 0.6, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: 'Carrefour Express Via del Biscione', updatedAt: 0, krwAmount: null },
+  { id: 'rome-transit-433', date: '2026-12-12', title: '로마 교통 (카드 결제)', category: 'transport', currency: 'EUR', amount: 4.33, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '사용자 확인 · 카드 승인 €4.33', updatedAt: 0, krwAmount: null },
 ]
 
 // 12/7 기준 바티칸·토스카나 투어, Italo 기차 및 누락된 가계부 지출을 반영한다.
@@ -355,6 +356,18 @@ db.version(19).stores({}).upgrade(async (transaction) => {
     const existing = await schedule.get(item.id)
     if (!existing || existing.order === item.order) continue
     await schedule.update(item.id, { order: item.order, updatedAt: now })
+  }
+})
+
+// 2026-12-12 로마 교통비 카드 결제 €4.33을 넣는다.
+const addedExpenses20 = ['rome-transit-433']
+
+db.version(20).stores({}).upgrade(async (transaction) => {
+  const expenses = transaction.table<Expense, string>('expenses')
+  const now = Date.now()
+  for (const expense of seedExpenses) {
+    if (!addedExpenses20.includes(expense.id)) continue
+    if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
   }
 })
 

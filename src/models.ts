@@ -9,7 +9,7 @@ const id = z.string().min(1).max(128)
 
 export const categories = {
   flight: '항공', train: '기차', lodging: '숙소', transport: '교통',
-  food: '식비', ticket: '입장권', prep: '준비',
+  food: '식비', ticket: '입장권', prep: '준비', misc: '기타',
 } as const
 
 export const paymentLabels = { paid: '결제 완료', onsite: '현장 결제', planned: '예정' } as const
@@ -21,7 +21,7 @@ export const checklistGroups = ['방한·컨디션', '상비약·위생', '전�
 export const expenseInput = z.object({
   date: dateText,
   title: z.string().trim().min(1).max(160),
-  category: z.enum(['flight', 'train', 'lodging', 'transport', 'food', 'ticket', 'prep']),
+  category: z.enum(['flight', 'train', 'lodging', 'transport', 'food', 'ticket', 'prep', 'misc']),
   currency: z.enum(['EUR', 'KRW']),
   amount: z.number().positive().max(1e9),
   rate: z.number().positive().max(1e6).optional(),

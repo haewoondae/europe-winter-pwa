@@ -101,6 +101,7 @@ const seedExpenses: Expense[] = [
   { id: 'rome-pompi-trevi', date: '2026-12-11', title: '폼피 트레비 (Pompi Trevi) 티라미수', category: 'food', currency: 'EUR', amount: 3.6, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '총 €18.00 현금 결제(4명 몫) · 동행 몫 €14.40은 계좌이체로 받아 내 몫 €3.60만 지출', updatedAt: 0, krwAmount: null },
   { id: 'rome-buca-ripetta', date: '2026-12-12', title: '라 부카 디 리펫타 (La Buca di Ripetta)', category: 'food', currency: 'EUR', amount: 19.25, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '내 식사분 카드 결제 €19.25 · 현장 합류 2인 · 동행에게 건넨 현금 €50은 계좌이체로 받아 지출 아님', updatedAt: 0, krwAmount: null },
   { id: 'rome-mart-1212', date: '2026-12-12', title: '마트 소비', category: 'food', currency: 'EUR', amount: 0.8, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '12/12 저녁 마트 현금 결제', updatedAt: 0, krwAmount: null },
+  { id: 'jamwon-friend-allowance', date: '2026-12-12', title: '잠원동 친구 용돈', category: 'misc', currency: 'EUR', amount: 20, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '잠원동 친구에게 준 용돈 · 현금 €20', updatedAt: 0, krwAmount: null },
 ]
 
 // 12/7 기준 바티칸·토스카나 투어, Italo 기차 및 누락된 가계부 지출을 반영한다.
@@ -425,6 +426,19 @@ db.version(21).stores({}).upgrade(async (transaction) => {
     const existing = await schedule.get(id)
     if (!seed || !existing || !(existing.detail ?? '').includes(marker)) continue
     await schedule.update(id, { detail: seed.detail, updatedAt: now })
+  }
+})
+
+// 2026-12-12 밤: 잠원동 친구 용돈 €20 현금 지출을 넣는다. 기존 분류에 맞는 항목이 없어 '기타(misc)' 분류를 새로 쓴다.
+// 같은 ID가 이미 있으면 건너뛰어 로컬 수정을 덮어쓰지 않는다.
+const addedExpenses22 = ['jamwon-friend-allowance']
+
+db.version(22).stores({}).upgrade(async (transaction) => {
+  const expenses = transaction.table<Expense, string>('expenses')
+  const now = Date.now()
+  for (const expense of seedExpenses) {
+    if (!addedExpenses22.includes(expense.id)) continue
+    if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
   }
 })
 

@@ -74,7 +74,7 @@ const seedExpenses: Expense[] = [
   { id: 'rome-roscioli-dinner', date: '2026-12-10', title: '로시올리 살루메리아 콘 쿠치나', category: 'food', currency: 'EUR', amount: 32.5, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '카치오 에 페페·카르보나라·블랙 트러플 부라타 · 총 €65 현금을 동행과 반반 (내 몫 €32.50)', updatedAt: 0, krwAmount: null },
   { id: 'rome-fatamorgana', date: '2026-12-10', title: 'Fatamorgana Chiavari 젤라또', category: 'food', currency: 'EUR', amount: 3.5, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: 'Via dei Chiavari 37A · 총 €7 현금을 동행과 반반 (내 몫 €3.50)', updatedAt: 0, krwAmount: null },
   { id: 'vatican-tour', date: '2026-12-12', title: '바티칸 패스트트랙 투어 (유로자전거나라)', category: 'ticket', currency: 'KRW', amount: 69000, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '마이리얼트립 기본가 기준 (실제 결제액 확인 필요)', updatedAt: 0, krwAmount: 69000 },
-  { id: 'vatican-onsite', date: '2026-12-12', title: '바티칸 입장료·수신기·베드로성당', category: 'ticket', currency: 'EUR', amount: 52, paymentStatus: 'onsite', paymentMethod: 'card', refundPolicy: 'na', note: '현장 유로 현금 결제 (€45 + €7)', updatedAt: 0, krwAmount: null },
+  { id: 'vatican-onsite', date: '2026-12-12', title: '바티칸 입장료·수신기', category: 'ticket', currency: 'EUR', amount: 45, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '12/12 현장 현금 결제 실제 €45 (입장료·수신기) · 예상 €52보다 €7 적음', updatedAt: 0, krwAmount: null },
   { id: 'tuscany-tour', date: '2026-12-13', title: '토스카나 샌딩 투어 (로마 → 피렌체)', category: 'ticket', currency: 'KRW', amount: 169000, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '마이리얼트립 도슨트트래블 · 네이버페이 결제', updatedAt: 0, krwAmount: 169000 },
   { id: 'tuscany-onsite', date: '2026-12-13', title: '토스카나 투어 현지 불포함', category: 'ticket', currency: 'EUR', amount: 27, paymentStatus: 'onsite', paymentMethod: 'card', refundPolicy: 'na', note: '현장 유로 현금 (치비타 €9 + 와이너리 €15 + 수신기 €3)', updatedAt: 0, krwAmount: null },
   { id: 'florence-stay', date: '2026-12-13', title: '피렌체 리사 하우스 3박', category: 'lodging', currency: 'KRW', amount: 202955, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '마이리얼트립 · 남성 전용 도미토리 · 무료 한식 조식', updatedAt: 0, krwAmount: 202955 },
@@ -96,6 +96,11 @@ const seedExpenses: Expense[] = [
   { id: 'rome-roscioli-forno', date: '2026-12-12', title: '안티코 포르노 로시올리 (Antico Forno Roscioli)', category: 'food', currency: 'EUR', amount: 7.3, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '점심 테이크아웃 · 피자 비앙카 100g·피자 로싸 100g·수플리 클래식 1개', updatedAt: 0, krwAmount: null },
   { id: 'rome-mart-lemonsoda', date: '2026-12-12', title: '마트 음료 (Lemonsoda)', category: 'food', currency: 'EUR', amount: 0.6, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: 'Carrefour Express Via del Biscione', updatedAt: 0, krwAmount: null },
   { id: 'rome-transit-433', date: '2026-12-12', title: '로마 교통 (카드 결제)', category: 'transport', currency: 'EUR', amount: 4.33, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '사용자 확인 · 카드 승인 €4.33', updatedAt: 0, krwAmount: null },
+  { id: 'rome-mrclood', date: '2026-12-11', title: 'Mr.Clood Bistrot', category: 'food', currency: 'EUR', amount: 27.5, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '트라스테베레 저녁 식사 · Via Luciano Manara 13', updatedAt: 0, krwAmount: null },
+  { id: 'rome-transit-bit100-1211', date: '2026-12-11', title: '로마 교통카드 1회권 (ATAC BIT100, DropTicket) 1장', category: 'transport', currency: 'EUR', amount: 1.5, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '12/11 15:27 DropTicket/Nexi 카드 결제 · 1장', updatedAt: 0, krwAmount: null },
+  { id: 'rome-pompi-trevi', date: '2026-12-11', title: '폼피 트레비 (Pompi Trevi) 티라미수', category: 'food', currency: 'EUR', amount: 3.6, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '총 €18.00 현금 결제(4명 몫) · 동행 몫 €14.40은 계좌이체로 받아 내 몫 €3.60만 지출', updatedAt: 0, krwAmount: null },
+  { id: 'rome-buca-ripetta', date: '2026-12-12', title: '라 부카 디 리펫타 (La Buca di Ripetta)', category: 'food', currency: 'EUR', amount: 19.25, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '내 식사분 카드 결제 €19.25 · 현장 합류 2인 · 동행에게 건넨 현금 €50은 계좌이체로 받아 지출 아님', updatedAt: 0, krwAmount: null },
+  { id: 'rome-mart-1212', date: '2026-12-12', title: '마트 소비', category: 'food', currency: 'EUR', amount: 0.8, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '12/12 저녁 마트 현금 결제', updatedAt: 0, krwAmount: null },
 ]
 
 // 12/7 기준 바티칸·토스카나 투어, Italo 기차 및 누락된 가계부 지출을 반영한다.
@@ -368,6 +373,58 @@ db.version(20).stores({}).upgrade(async (transaction) => {
   for (const expense of seedExpenses) {
     if (!addedExpenses20.includes(expense.id)) continue
     if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
+  }
+})
+
+// 2026-12-12 저녁: 12/11 로마 자니콜로 산책·성 천사의 다리 야경·폼피 트레비와 12/16 밀라노 라리나센테 루프탑 일정을 넣는다.
+// 12/11~12/12 가계부 6건(Mr.Clood €27.50 카드 · BIT 1회권 €1.50 카드 · 폼피 트레비 €3.60 현금 ·
+// 라 부카 디 리펫타 €19.25 카드 · 마트 €0.80 현금)을 넣고, 바티칸 현장 결제는 예상 €52를 실제 현금 €45로 바꾼다.
+// 12/11 저녁 항목을 끼워 넣느라 뒤 항목의 순서가 밀리므로 시드 순서로 다시 매긴다.
+// 같은 ID가 이미 있으면 건너뛰어 로컬 수정을 덮어쓰지 않는다(바티칸은 저장된 금액이 예상치 €52일 때만 고친다).
+const addedSchedule21 = ['rome-gianicolo', 'rome-ponte-santangelo', 'rome-pompi-trevi', 'milan-rinascente']
+const addedExpenses21 = [
+  'rome-mrclood', 'rome-transit-bit100-1211', 'rome-pompi-trevi', 'rome-buca-ripetta', 'rome-mart-1212',
+]
+
+db.version(21).stores({}).upgrade(async (transaction) => {
+  const schedule = transaction.table<ScheduleItem, string>('schedule')
+  const expenses = transaction.table<Expense, string>('expenses')
+  const now = Date.now()
+  for (const item of scheduleSeed) {
+    if (addedSchedule21.includes(item.id)) {
+      if (!(await schedule.get(item.id))) await schedule.put({ ...item, updatedAt: now })
+      continue
+    }
+    const existing = await schedule.get(item.id)
+    if (!existing || existing.order === item.order) continue
+    await schedule.update(item.id, { order: item.order, updatedAt: now })
+  }
+  for (const expense of seedExpenses) {
+    if (!addedExpenses21.includes(expense.id)) continue
+    if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
+  }
+  const vatican = seedExpenses.find((expense) => expense.id === 'vatican-onsite')
+  const storedVatican = await expenses.get('vatican-onsite')
+  if (vatican && storedVatican?.amount === 52) {
+    await expenses.update('vatican-onsite', {
+      title: vatican.title,
+      amount: vatican.amount,
+      paymentStatus: vatican.paymentStatus,
+      paymentMethod: vatican.paymentMethod,
+      note: vatican.note,
+      updatedAt: now,
+    })
+  }
+  // 결제액이 확정된 두 일정(Mr.Clood·바티칸)은 예상치 문구가 남아 있을 때만 시드 문구로 고친다.
+  const staleDetails: Record<string, string> = {
+    'rome-mrclood': '가계부 미반영',
+    'vatican-tour': '€52 현금 지참',
+  }
+  for (const [id, marker] of Object.entries(staleDetails)) {
+    const seed = scheduleSeed.find((item) => item.id === id)
+    const existing = await schedule.get(id)
+    if (!seed || !existing || !(existing.detail ?? '').includes(marker)) continue
+    await schedule.update(id, { detail: seed.detail, updatedAt: now })
   }
 })
 

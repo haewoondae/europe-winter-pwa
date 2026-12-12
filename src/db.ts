@@ -93,6 +93,8 @@ const seedExpenses: Expense[] = [
   { id: 'rome-piccolo-buco', date: '2026-12-11', title: '피콜로 부코', category: 'food', currency: 'EUR', amount: 21, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: 'Burrata Margherita', updatedAt: 0, krwAmount: null },
   { id: 'rome-giolitti', date: '2026-12-11', title: '지올리띠 젤라또', category: 'food', currency: 'EUR', amount: 3.8, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '라이스 젤라또', updatedAt: 0, krwAmount: null },
   { id: 'rov-dorm-hilli3', date: '2026-12-19', title: 'Dorm Hilli3 (Aakenus) 1박', category: 'lodging', currency: 'EUR', amount: 75, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'nonrefundable', note: 'Best Available Rate Room Only · 공식 사이트 카드 결제 · 침구류 €15 현장 별도', updatedAt: 0, krwAmount: null },
+  { id: 'rome-roscioli-forno', date: '2026-12-12', title: '안티코 포르노 로시올리 (Antico Forno Roscioli)', category: 'food', currency: 'EUR', amount: 7.3, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '점심 테이크아웃 · 피자 비앙카 100g·피자 로싸 100g·수플리 클래식 1개', updatedAt: 0, krwAmount: null },
+  { id: 'rome-mart-lemonsoda', date: '2026-12-12', title: '마트 음료 (Lemonsoda)', category: 'food', currency: 'EUR', amount: 0.6, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: 'Carrefour Express Via del Biscione', updatedAt: 0, krwAmount: null },
 ]
 
 // 12/7 기준 바티칸·토스카나 투어, Italo 기차 및 누락된 가계부 지출을 반영한다.
@@ -322,6 +324,19 @@ db.version(17).stores({}).upgrade(async (transaction) => {
     service: seed.service,
     updatedAt: Date.now(),
   })
+})
+
+// 2026-12-12 로마 현금 지출 2건(안티코 포르노 로시올리 점심 €7.30 · 마트 Lemonsoda €0.60)을 넣는다.
+// 같은 ID가 이미 있으면 건너뛰어 로컬 수정을 덮어쓰지 않는다.
+const addedExpenses18 = ['rome-roscioli-forno', 'rome-mart-lemonsoda']
+
+db.version(18).stores({}).upgrade(async (transaction) => {
+  const expenses = transaction.table<Expense, string>('expenses')
+  const now = Date.now()
+  for (const expense of seedExpenses) {
+    if (!addedExpenses18.includes(expense.id)) continue
+    if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
+  }
 })
 
 db.on('populate', async () => {

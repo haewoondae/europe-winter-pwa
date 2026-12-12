@@ -339,6 +339,25 @@ db.version(18).stores({}).upgrade(async (transaction) => {
   }
 })
 
+// 2026-12-12 12/12 실제 방문지(로시올리 포르노 점심·마트·핀초 일몰·성 베드로 대성당·라 부카 디 리펫타 저녁) 일정을 넣는다.
+const addedSchedule19 = [
+  'rome-forno-lunch', 'rome-carrefour-biscione', 'rome-pincio-sunset', 'rome-stpeters', 'rome-buca-ripetta',
+]
+
+db.version(19).stores({}).upgrade(async (transaction) => {
+  const schedule = transaction.table<ScheduleItem, string>('schedule')
+  const now = Date.now()
+  for (const item of scheduleSeed) {
+    if (addedSchedule19.includes(item.id)) {
+      if (!(await schedule.get(item.id))) await schedule.put({ ...item, updatedAt: now })
+      continue
+    }
+    const existing = await schedule.get(item.id)
+    if (!existing || existing.order === item.order) continue
+    await schedule.update(item.id, { order: item.order, updatedAt: now })
+  }
+})
+
 db.on('populate', async () => {
   await db.schedule.bulkAdd(scheduleSeed)
   await seedLists(db.expenses, db.checklist)

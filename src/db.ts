@@ -76,9 +76,9 @@ const seedExpenses: Expense[] = [
   { id: 'vatican-tour', date: '2026-12-12', title: '바티칸 패스트트랙 투어 (유로자전거나라)', category: 'ticket', currency: 'KRW', amount: 69000, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '마이리얼트립 기본가 기준 (실제 결제액 확인 필요)', updatedAt: 0, krwAmount: 69000 },
   { id: 'vatican-onsite', date: '2026-12-12', title: '바티칸 입장료·수신기', category: 'ticket', currency: 'EUR', amount: 45, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '12/12 현장 현금 결제 실제 €45 (입장료·수신기) · 예상 €52보다 €7 적음', updatedAt: 0, krwAmount: null },
   { id: 'tuscany-tour', date: '2026-12-13', title: '토스카나 샌딩 투어 (로마 → 피렌체)', category: 'ticket', currency: 'KRW', amount: 169000, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '마이리얼트립 도슨트트래블 · 네이버페이 결제', updatedAt: 0, krwAmount: 169000 },
-  { id: 'tuscany-onsite', date: '2026-12-13', title: '토스카나 투어 현지 불포함', category: 'ticket', currency: 'EUR', amount: 27, paymentStatus: 'onsite', paymentMethod: 'card', refundPolicy: 'na', note: '현장 유로 현금 (치비타 €9 + 와이너리 €15 + 수신기 €3)', updatedAt: 0, krwAmount: null },
+  { id: 'tuscany-onsite', date: '2026-12-13', title: '토스카나 투어 현지 불포함', category: 'ticket', currency: 'EUR', amount: 26, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '당일 가이드에게 현장 비용 €26 현금 지급 (치비타 디 반뇨레조 입장 €5 + 왕복 미니버스 €3 + 몬테풀치아노 와이너리 €15 + 수신기 €3) · 예상 €27에서 €1 정정', updatedAt: 0, krwAmount: null },
   { id: 'florence-stay', date: '2026-12-13', title: '피렌체 리사 하우스 3박', category: 'lodging', currency: 'KRW', amount: 202955, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '마이리얼트립 · 남성 전용 도미토리 · 무료 한식 조식', updatedAt: 0, krwAmount: 202955 },
-  { id: 'florence-tax', date: '2026-12-13', title: '리사 하우스 도시세 (1인 1박 €6)', category: 'lodging', currency: 'EUR', amount: 18, paymentStatus: 'onsite', paymentMethod: 'card', refundPolicy: 'na', note: '체크인 시 현금 · 3박', updatedAt: 0, krwAmount: null },
+  { id: 'florence-tax', date: '2026-12-13', title: '리사 하우스 도시세 (1인 1박 €6)', category: 'lodging', currency: 'EUR', amount: 18, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '리사 하우스 3박(12/13~16) 숙박세(도시세) · 체크인 시 현금 결제 실제 €18 (1인 1박 €6 × 3박) · 예상 €18과 동일', updatedAt: 0, krwAmount: null },
   { id: 'italo-milan', date: '2026-12-16', title: 'Italo 9928 피렌체 → 밀라노', category: 'train', currency: 'EUR', amount: 30.32, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: 'Prima Business 2호차 54번 (좌석 지정 €4 포함)', updatedAt: 0, krwAmount: null },
   { id: 'milan-stay', date: '2026-12-16', title: 'B&B Antico Cortile 1박', category: 'lodging', currency: 'KRW', amount: 93902, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'freecancel', note: '아고다 · 디럭스 더블룸 · 조식 포함', updatedAt: 0, krwAmount: 93902 },
   { id: 'milan-tax', date: '2026-12-16', title: 'B&B Antico Cortile 현장 세금·봉사료', category: 'lodging', currency: 'KRW', amount: 13676, paymentStatus: 'onsite', paymentMethod: 'card', refundPolicy: 'na', note: '아고다 바우처 기준 (€9.50 상당) · 현장 결제', updatedAt: 0, krwAmount: 13676 },
@@ -102,6 +102,11 @@ const seedExpenses: Expense[] = [
   { id: 'rome-buca-ripetta', date: '2026-12-12', title: '라 부카 디 리펫타 (La Buca di Ripetta)', category: 'food', currency: 'EUR', amount: 19.25, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '내 식사분 카드 결제 €19.25 · 현장 합류 2인 · 동행에게 건넨 현금 €50은 계좌이체로 받아 지출 아님', updatedAt: 0, krwAmount: null },
   { id: 'rome-mart-1212', date: '2026-12-12', title: '마트 소비', category: 'food', currency: 'EUR', amount: 0.8, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '12/12 저녁 마트 현금 결제', updatedAt: 0, krwAmount: null },
   { id: 'jamwon-friend-allowance', date: '2026-12-12', title: '잠원동 친구 용돈', category: 'misc', currency: 'EUR', amount: 20, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '잠원동 친구에게 준 용돈 · 현금 €20', updatedAt: 0, krwAmount: null },
+  { id: 'pienza-buca-delle-fate', date: '2026-12-13', title: '트라토리아 라 부카 델레 파테 (피엔차)', category: 'food', currency: 'EUR', amount: 22, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '토스카나 투어 중 피엔차 점심 · Corso il Rossellino 38/A · €22 현금', updatedAt: 0, krwAmount: null },
+  { id: 'pienza-cafe-tea', date: '2026-12-13', title: '피엔차 근처 카페 (홍차)', category: 'food', currency: 'EUR', amount: 3.5, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '라 부카 델레 파테 인근 카페 · 홍차 €3.50 현금', updatedAt: 0, krwAmount: null },
+  { id: 'montepulciano-wine', date: '2026-12-13', title: '몬테풀치아노 와이너리 와인 구매', category: 'misc', currency: 'EUR', amount: 90, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '몬테풀치아노 와이너리(Vino Nobile) 시음 후 구매한 와인 · 현금 €90', updatedAt: 0, krwAmount: null },
+  { id: 'florence-il-paiolo-cash', date: '2026-12-13', title: '일 파이올로 저녁 (Il Paiolo)', category: 'food', currency: 'EUR', amount: 100, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '2026-12-13 저녁 · Ristorante il Paiolo, Via del Corso 42/R Firenze · 총 €109 중 현금 €100 + 카드 €9 분할 결제 · 현금 €100 결제분', updatedAt: 0, krwAmount: null },
+  { id: 'florence-il-paiolo-card', date: '2026-12-13', title: '일 파이올로 저녁 잔액 분할 결제 (Il Paiolo)', category: 'food', currency: 'EUR', amount: 9, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '2026-12-13 저녁 · Ristorante il Paiolo, Via del Corso 42/R Firenze · 총 €109 중 현금 €100 + 카드 €9 분할 결제 · 카드 €9 결제분', updatedAt: 0, krwAmount: null },
 ]
 
 // 12/7 기준 바티칸·토스카나 투어, Italo 기차 및 누락된 가계부 지출을 반영한다.
@@ -439,6 +444,73 @@ db.version(22).stores({}).upgrade(async (transaction) => {
   for (const expense of seedExpenses) {
     if (!addedExpenses22.includes(expense.id)) continue
     if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
+  }
+})
+
+// 2026-12-13 토스카나 샌딩 투어를 실제 코스대로 나눠 넣는다: 로마 출발 → 치비타 디 반뇨레조 → 사이프러스 길 →
+// 발도르차 평원 → 피엔차 산책(점심 €22 · 카페 홍차 €3.50 현금) → 몬테풀치아노 와이너리(시음 후 와인 €90 현금) → 피렌체 중앙역 하차.
+// 같은 날 가이드에게 낸 현장 비용은 예상 €27(현장 결제·카드)에서 실제 €26 현금으로, 리사 하우스 숙박세 €18은 예상(현장 결제·카드)에서
+// 체크인 현금 결제로 정정한다(숙박세는 이미 항목이 있어 새로 만들지 않는다).
+// 기기에 남아 있는 묶음 일정 'train-florence'는 지우고, 12/13 항목을 끼워 넣느라 뒤 항목의 순서가 밀리므로
+// 시드 순서로 다시 매긴다. 같은 ID가 이미 있으면 건너뛰어 로컬 수정을 덮어쓰지 않는다.
+const addedSchedule23 = [
+  'tuscany-depart', 'tuscany-civita', 'tuscany-cypress', 'tuscany-valdorcia', 'tuscany-pienza',
+  'pienza-buca-delle-fate', 'pienza-cafe-tea', 'tuscany-montepulciano', 'tuscany-arrive-florence',
+  // 12/13 피렌체 저녁 식사(일 파이올로)와 그 뒤에 들른 젤라또집(벨라 이탈리아), 그 곁의 피렌체 대성당(두오모)도 같은 v23에서 넣는다.
+  'florence-il-paiolo', 'bella-italia', 'florence-duomo',
+]
+const addedExpenses23 = [
+  'pienza-buca-delle-fate', 'pienza-cafe-tea', 'montepulciano-wine',
+  // 일 파이올로 저녁은 현금·카드로 나눠 냈으므로 결제수단별로 2건(현금 €100 + 카드 €9 = 총 €109)으로 넣는다.
+  'florence-il-paiolo-cash', 'florence-il-paiolo-card',
+]
+
+db.version(23).stores({}).upgrade(async (transaction) => {
+  const schedule = transaction.table<ScheduleItem, string>('schedule')
+  const expenses = transaction.table<Expense, string>('expenses')
+  const attachments = transaction.table<Attachment, string>('attachments')
+  const now = Date.now()
+  // 토스카나 투어를 한 항목으로 넣어 둔 기기는 묶음 일정을 지우고 코스별 항목으로 바꾼다.
+  // 묶음 일정에 붙여 둔 바우처·티켓 첨부는 새 출발 항목으로 옮겨 그대로 보이게 한다.
+  for (const attachment of await attachments.where('scheduleId').equals('train-florence').toArray()) {
+    await attachments.update(attachment.id, { scheduleId: 'tuscany-depart', updatedAt: now })
+  }
+  await schedule.delete('train-florence')
+  for (const item of scheduleSeed) {
+    if (!addedSchedule23.includes(item.id)) continue
+    if (!(await schedule.get(item.id))) await schedule.put({ ...item, updatedAt: now })
+  }
+  for (const item of scheduleSeed) {
+    const existing = await schedule.get(item.id)
+    if (!existing || existing.order === item.order) continue
+    await schedule.update(item.id, { order: item.order, updatedAt: now })
+  }
+  for (const expense of seedExpenses) {
+    if (!addedExpenses23.includes(expense.id)) continue
+    if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
+  }
+  // 가이드에게 실제로 낸 현장 비용은 €26 현금이었다. 예상치(€27 · 현장 결제 · 카드) 그대로 남아 있는 기기만 정정하고,
+  // 사용자가 직접 고쳐 둔 값은 건드리지 않는다.
+  const tuscanyOnsite = await expenses.get('tuscany-onsite')
+  if (tuscanyOnsite && tuscanyOnsite.amount === 27 && tuscanyOnsite.paymentStatus === 'onsite') {
+    await expenses.update('tuscany-onsite', {
+      amount: 26,
+      paymentStatus: 'paid',
+      paymentMethod: 'cash',
+      note: seedExpenses.find((item) => item.id === 'tuscany-onsite')?.note ?? tuscanyOnsite.note,
+      updatedAt: now,
+    })
+  }
+  // 리사 하우스 숙박세 €18도 체크인 때 현금으로 냈고, 예상치(현장 결제 · 카드)로 남아 있는 기기만 결제 완료·현금으로 바꾸고,
+  // 이미 같은 항목이 있으므로 새 지출을 또 만들지 않는다(금액을 두 번 세지 않도록).
+  const florenceTax = await expenses.get('florence-tax')
+  if (florenceTax && florenceTax.amount === 18 && florenceTax.paymentStatus === 'onsite') {
+    await expenses.update('florence-tax', {
+      paymentStatus: 'paid',
+      paymentMethod: 'cash',
+      note: seedExpenses.find((item) => item.id === 'florence-tax')?.note ?? florenceTax.note,
+      updatedAt: now,
+    })
   }
 })
 

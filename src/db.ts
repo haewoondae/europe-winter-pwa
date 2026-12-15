@@ -105,8 +105,16 @@ const seedExpenses: Expense[] = [
   { id: 'pienza-buca-delle-fate', date: '2026-12-13', title: '트라토리아 라 부카 델레 파테 (피엔차)', category: 'food', currency: 'EUR', amount: 22, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '토스카나 투어 중 피엔차 점심 · Corso il Rossellino 38/A · €22 현금', updatedAt: 0, krwAmount: null },
   { id: 'pienza-cafe-tea', date: '2026-12-13', title: '피엔차 근처 카페 (홍차)', category: 'food', currency: 'EUR', amount: 3.5, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '라 부카 델레 파테 인근 카페 · 홍차 €3.50 현금', updatedAt: 0, krwAmount: null },
   { id: 'montepulciano-wine', date: '2026-12-13', title: '몬테풀치아노 와이너리 와인 구매', category: 'misc', currency: 'EUR', amount: 90, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '몬테풀치아노 와이너리(Vino Nobile) 시음 후 구매한 와인 · 현금 €90', updatedAt: 0, krwAmount: null },
-  { id: 'florence-il-paiolo-cash', date: '2026-12-13', title: '일 파이올로 저녁 (Il Paiolo)', category: 'food', currency: 'EUR', amount: 100, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '2026-12-13 저녁 · Ristorante il Paiolo, Via del Corso 42/R Firenze · 총 €109 중 현금 €100 + 카드 €9 분할 결제 · 현금 €100 결제분', updatedAt: 0, krwAmount: null },
-  { id: 'florence-il-paiolo-card', date: '2026-12-13', title: '일 파이올로 저녁 잔액 분할 결제 (Il Paiolo)', category: 'food', currency: 'EUR', amount: 9, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '2026-12-13 저녁 · Ristorante il Paiolo, Via del Corso 42/R Firenze · 총 €109 중 현금 €100 + 카드 €9 분할 결제 · 카드 €9 결제분', updatedAt: 0, krwAmount: null },
+  { id: 'florence-il-paiolo-cash', date: '2026-12-13', title: '일 파이올로 저녁 (Il Paiolo)', category: 'food', currency: 'EUR', amount: 45, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '2026-12-13 저녁 · Ristorante il Paiolo, Via del Corso 42/R Firenze · 총 €109 중 현금 €100 + 카드 €9 결제, 친구에게 €55 받아 내 몫은 €54 · 현금 결제분 €45', updatedAt: 0, krwAmount: null },
+  { id: 'florence-il-paiolo-card', date: '2026-12-13', title: '일 파이올로 저녁 잔액 분할 결제 (Il Paiolo)', category: 'food', currency: 'EUR', amount: 9, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '2026-12-13 저녁 · Ristorante il Paiolo, Via del Corso 42/R Firenze · 총 €109 중 현금 €100 + 카드 €9 결제, 친구에게 €55 받아 내 몫은 €54 · 카드 결제분 €9', updatedAt: 0, krwAmount: null },
+  { id: 'flixbus-venice-roundtrip', date: '2026-12-15', title: 'FlixBus 피렌체 ↔ 베네치아 왕복', category: 'transport', currency: 'EUR', amount: 26.87, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '12/15 당일치기 왕복 · 09:35 Villa Costanza → 13:40 Tronchetto / 18:50 Tronchetto → 23:00 Piazzale Montelungo · 카드 결제 €26.87', updatedAt: 0, krwAmount: null },
+  { id: 'caffe-del-verone', date: '2026-12-14', title: '카페 델 베로네 (Caffè del Verone)', category: 'food', currency: 'EUR', amount: 14, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: 'Caffè del Verone · 동행에게 €7 받을 예정(본인 부담 €7) · Piazza della Santissima Annunziata 13(이노첸티 옥상)', updatedAt: 0, krwAmount: null },
+  { id: 'vini-e-vecchi-sapori', date: '2026-12-14', title: '비니 에 베키 사포리 점심 (Vini e Vecchi Sapori)', category: 'food', currency: 'EUR', amount: 60, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '점심 Vini e Vecchi Sapori · 동행에게 €30 받을 예정(본인 부담 €30) · Via dei Magazzini 3/r', updatedAt: 0, krwAmount: null },
+  { id: 'osteria-caffe-italiano', date: '2026-12-14', title: '오스테리아 카페 이탈리아노 저녁 (Osteria Caffè Italiano)', category: 'food', currency: 'EUR', amount: 48, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '저녁 Osteria Caffè Italiano · 동행에게 €24 받을 예정(본인 부담 €24) · Via dell\'Isola delle Stinche 11/13r', updatedAt: 0, krwAmount: null },
+  { id: 'venice-vaporetto', date: '2026-12-15', title: '베네치아 바포레토 2번', category: 'transport', currency: 'EUR', amount: 9.5, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '12/15 Tronchetto Mercato → S. Marco-S. Zaccaria · 비접촉 카드 탭', updatedAt: 0, krwAmount: null },
+  { id: 'venice-magna-bevi-tasi', date: '2026-12-15', title: '마그나 베비 타시 치케티 (Magna Bevi Tasi)', category: 'food', currency: 'EUR', amount: 6, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '산 마르코 인근 바카로 · 치케티 2개 현금', updatedAt: 0, krwAmount: null },
+  { id: 'venice-regina-corner', date: '2026-12-15', title: '레지나 코너 저녁 (Regina Corner Ristorante)', category: 'food', currency: 'EUR', amount: 56, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: 'Sestiere Dorsoduro 2934 · 베네치아 저녁 식사 현금 €56', updatedAt: 0, krwAmount: null },
+  { id: 'uffizi-ticket', date: '2026-12-16', title: '우피치 미술관 당일권 (Uffizi intero)', category: 'ticket', currency: 'EUR', amount: 25, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '16/12/2026 09:15 입장 1인 · 예약코드 3Q4K73CZ · 카드 결제 €25', updatedAt: 0, krwAmount: null },
 ]
 
 // 12/7 기준 바티칸·토스카나 투어, Italo 기차 및 누락된 가계부 지출을 반영한다.
@@ -511,6 +519,125 @@ db.version(23).stores({}).upgrade(async (transaction) => {
       note: seedExpenses.find((item) => item.id === 'florence-tax')?.note ?? florenceTax.note,
       updatedAt: now,
     })
+  }
+})
+
+// 12/13 일 파이올로 저녁 €109 중 친구에게 €55를 돌려받았다. 내 몫 €54만 남도록 현금 결제분을 €45로 줄인다.
+db.version(24).stores({}).upgrade(async (transaction) => {
+  const expenses = transaction.table<Expense, string>('expenses')
+  const now = Date.now()
+  const seed = seedExpenses.find((item) => item.id === 'florence-il-paiolo-cash')
+  const cash = await expenses.get('florence-il-paiolo-cash')
+  if (seed && cash && cash.amount === 100) {
+    await expenses.update('florence-il-paiolo-cash', { amount: seed.amount, note: seed.note, updatedAt: now })
+  }
+  const cardSeed = seedExpenses.find((item) => item.id === 'florence-il-paiolo-card')
+  const card = await expenses.get('florence-il-paiolo-card')
+  if (cardSeed && card && card.note !== cardSeed.note) {
+    await expenses.update('florence-il-paiolo-card', { note: cardSeed.note, updatedAt: now })
+  }
+})
+
+// 2026-12-15 피렌체 → 베네치아 당일치기(FlixBus 왕복 €26.87 카드) 일정과 지출을 넣는다.
+// 12/15 항목을 끼워 넣느라 뒤 항목의 순서가 밀리므로 시드 순서로 다시 매긴다.
+// 같은 ID가 이미 있으면 건너뛰어 로컬 수정을 덮어쓰지 않는다.
+const addedSchedule25 = [
+  'venice-tram-out', 'venice-flixbus-out', 'venice-peoplemover-in', 'venice-santa-lucia', 'venice-lunch-bacaro',
+  'venice-rialto', 'venice-san-marco', 'venice-sighs', 'venice-accademia-sunset', 'venice-bacaro-schiavi',
+  'venice-return-walk', 'venice-peoplemover-out', 'venice-flixbus-back',
+]
+const addedExpenses25 = ['flixbus-venice-roundtrip']
+
+db.version(25).stores({}).upgrade(async (transaction) => {
+  const schedule = transaction.table<ScheduleItem, string>('schedule')
+  const expenses = transaction.table<Expense, string>('expenses')
+  const now = Date.now()
+  for (const item of scheduleSeed) {
+    if (addedSchedule25.includes(item.id)) {
+      if (!(await schedule.get(item.id))) await schedule.put({ ...item, updatedAt: now })
+      continue
+    }
+    const existing = await schedule.get(item.id)
+    if (!existing || existing.order === item.order) continue
+    await schedule.update(item.id, { order: item.order, updatedAt: now })
+  }
+  for (const expense of seedExpenses) {
+    if (!addedExpenses25.includes(expense.id)) continue
+    if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
+  }
+})
+
+// 2026-12-14 피렌체에서 실제로 다닌 12곳을 순서대로 넣고, 12/14 지출 3건(Caffè del Verone €14 현금 ·
+// Vini e Vecchi Sapori 점심 €60 현금 · Osteria Caffè Italiano 저녁 €48 카드)을 반영한다.
+// 동행에게 받기로 한 €61은 수입이라 지출로 넣지 않고 각 메모에만 남긴다.
+// 12/13에 pending으로 남아 있던 두오모는 실제 방문일(12/14)로 옮기고 status를 confirmed로 바꾼다.
+// 12/14 항목을 끼워 넣느라 뒤 항목의 순서가 밀리므로 시드 순서로 다시 매긴다.
+// 같은 ID가 이미 있으면 건너뛰어 로컬 수정을 덮어쓰지 않는다.
+const addedSchedule26 = [
+  'florence-piazza-repubblica', 'florence-caffe-verone', 'florence-vini-vecchi-sapori', 'florence-palazzo-vecchio',
+  'florence-ponte-vecchio', 'florence-ponte-grazie', 'florence-piazzale-michelangelo', 'florence-torretta',
+  'florence-santa-croce-market', 'florence-odeon', 'florence-osteria-caffe-italiano',
+]
+const addedExpenses26 = ['caffe-del-verone', 'vini-e-vecchi-sapori', 'osteria-caffe-italiano']
+
+db.version(26).stores({}).upgrade(async (transaction) => {
+  const schedule = transaction.table<ScheduleItem, string>('schedule')
+  const expenses = transaction.table<Expense, string>('expenses')
+  const now = Date.now()
+  for (const item of scheduleSeed) {
+    if (addedSchedule26.includes(item.id)) {
+      if (!(await schedule.get(item.id))) await schedule.put({ ...item, updatedAt: now })
+      continue
+    }
+    const existing = await schedule.get(item.id)
+    if (!existing) continue
+    const changes: Partial<ScheduleItem> = {}
+    if (existing.order !== item.order) changes.order = item.order
+    // 두오모는 12/13에 pending으로 두었던 항목이다. 아직 12/13에 있거나 pending이면 실제 방문일로 옮긴다.
+    // 이미 12/14로 옮겨 둔 기기의 수정은 건드리지 않는다.
+    if (item.id === 'florence-duomo' && (existing.day !== item.day || existing.date !== item.date || existing.status === 'pending')) {
+      changes.day = item.day
+      changes.date = item.date
+      changes.status = item.status
+      changes.title = item.title
+      changes.detail = item.detail
+    }
+    if (Object.keys(changes).length) await schedule.update(item.id, { ...changes, updatedAt: now })
+  }
+  for (const expense of seedExpenses) {
+    if (!addedExpenses26.includes(expense.id)) continue
+    if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
+  }
+})
+
+// 2026-12-15 베네치아 당일치기 실제 지출 3건과 12/16 우피치 당일권 €25를 가계부에 넣고,
+// 18시 이후 동선을 실제대로(버스 타는 쪽으로 산책) 고치고 우피치 09:15 일정을 바우처로 추가한다.
+// 같은 ID가 이미 있으면 건너뛰고, 순서는 시드 순서로 다시 매긴다.
+const addedSchedule27 = ['uffizi-gallery']
+const addedExpenses27 = ['venice-vaporetto', 'venice-magna-bevi-tasi', 'venice-regina-corner', 'uffizi-ticket']
+
+db.version(27).stores({}).upgrade(async (transaction) => {
+  const schedule = transaction.table<ScheduleItem, string>('schedule')
+  const expenses = transaction.table<Expense, string>('expenses')
+  const now = Date.now()
+  for (const item of scheduleSeed) {
+    if (addedSchedule27.includes(item.id)) {
+      if (!(await schedule.get(item.id))) await schedule.put({ ...item, updatedAt: now })
+      continue
+    }
+    const existing = await schedule.get(item.id)
+    if (!existing) continue
+    const changes: Partial<ScheduleItem> = {}
+    if (existing.order !== item.order) changes.order = item.order
+    if (item.id === 'venice-return-walk' && existing.title !== item.title) {
+      changes.title = item.title
+      changes.detail = item.detail
+    }
+    if (Object.keys(changes).length) await schedule.update(item.id, { ...changes, updatedAt: now })
+  }
+  for (const expense of seedExpenses) {
+    if (!addedExpenses27.includes(expense.id)) continue
+    if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
   }
 })
 

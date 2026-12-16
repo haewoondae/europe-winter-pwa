@@ -11,24 +11,28 @@ import styles from './Forms.module.css'
 // 원화(KRW) 지출과 유로(EUR) 지출을 원화로 환산한 금액을 함께 계산한다.
 // 유로 지출에 이미 원화 금액(krwAmount)이 들어 있으면 그 값을 쓰고(중복 환산 방지),
 // 환율이 비어 있는 유로 지출만 고정 기준 환율(eurKrwRate, 1€ = 1,450원)로 환산한다.
+// 환산한 유로 합계는 한 번만 반올림해 개별 반올림 오차가 쌓이지 않게 한다.
 function totals(items: Expense[]) {
   let eurCents = 0
   let krwOnly = 0
-  let eurKrw = 0
+  let eurRatedKrw = 0
+  let eurUnratedCents = 0
   let missing = 0
   for (const item of items) {
     if (item.currency === 'KRW') {
       krwOnly += item.krwAmount ?? item.amount
       continue
     }
-    eurCents += Math.round(item.amount * 100)
+    const cents = Math.round(item.amount * 100)
+    eurCents += cents
     if (item.krwAmount === null) {
-      eurKrw += Math.round(item.amount * eurKrwRate)
+      eurUnratedCents += cents
       missing++
     } else {
-      eurKrw += item.krwAmount
+      eurRatedKrw += item.krwAmount
     }
   }
+  const eurKrw = eurRatedKrw + Math.round(eurUnratedCents * eurKrwRate / 100)
   return { eur: eurCents / 100, krwOnly, eurKrw, krwEquivalent: krwOnly + eurKrw, missing }
 }
 

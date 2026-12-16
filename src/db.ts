@@ -118,7 +118,8 @@ const seedExpenses: Expense[] = [
   { id: 'florence-ciro-lunch', date: '2026-12-16', title: '치로 앤 선즈 점심 (Ciro and Sons)', category: 'food', currency: 'EUR', amount: 18, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: 'Via del Giglio 28/r, Firenze · 체크아웃 후 시내 산책하며 점심 · 현금 €18', updatedAt: 0, krwAmount: null },
   { id: 'milan-starbucks-roastery', date: '2026-12-16', title: '스타벅스 리저브 로스터리 밀라노 (올레아토 아포가토)', category: 'food', currency: 'EUR', amount: 12, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: 'Oleato Affogato · Piazza Cordusio 3 Milano · 17:45 현금 €12', updatedAt: 0, krwAmount: null },
   { id: 'milan-pam-mart', date: '2026-12-16', title: 'Pam local (마트)', category: 'food', currency: 'EUR', amount: 5.5, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '파스타 소스·생수 등 장보기 · 카드 €5.50', updatedAt: 0, krwAmount: null },
-  { id: 'milan-metro-1216', date: '2026-12-16', title: '밀라노 지하철 2회 (시내 이동·귀가)', category: 'transport', currency: 'EUR', amount: 4.4, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: 'ATM 1회권 €2.20 × 2회 비접촉 카드 (시내 이동 + 숙소 귀가)', updatedAt: 0, krwAmount: null },
+  { id: 'milan-metro-1216', date: '2026-12-16', title: '밀라노 지하철 1회 (시내 이동)', category: 'transport', currency: 'EUR', amount: 2.2, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '12/16 밀라노 지하철 1회 비접촉 카드 결제 €2.20 (ATM 1회권 · 시내 이동)', updatedAt: 0, krwAmount: null },
+  { id: 'milan-metro-1216-cash', date: '2026-12-16', title: '밀라노 지하철 1회 (현금)', category: 'transport', currency: 'EUR', amount: 2, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '12/16 밀라노 지하철 1회 현금 €2.00 (숙소 귀가)', updatedAt: 0, krwAmount: null },
   { id: 'milan-airport-bus', date: '2026-12-17', title: 'Autostradale 공항버스 (밀라노 중앙역 → 말펜사 T1)', category: 'transport', currency: 'EUR', amount: 4.99, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'nonrefundable', note: '12/17 15:50 Milano Centrale(Via Sammartini) → 17:00 Malpensa T1 Partenze · 카드 €4.99 · 수하물 포함, 변경·환불 불가', updatedAt: 0, krwAmount: null },
 ]
 
@@ -698,6 +699,33 @@ db.version(28).stores({}).upgrade(async (transaction) => {
   for (const expense of seedExpenses) {
     if (!addedExpenses28.includes(expense.id)) continue
     if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
+  }
+})
+
+// 2026-12-16 밀라노 지하철 2회 중 1회는 현금 €2.00으로 냈다(카드는 시내 이동 1회 €2.20).
+// 한 건으로 잡아 둔 '지하철 2회 €4.40 카드'를 두 건으로 나누고, Pam 마트 일정 안내 문구도 실제 결제대로 맞춘다.
+// 이미 나눠 두었거나 직접 고친 금액은 건드리지 않는다.
+const addedExpenses29 = ['milan-metro-1216-cash']
+
+db.version(29).stores({}).upgrade(async (transaction) => {
+  const schedule = transaction.table<ScheduleItem, string>('schedule')
+  const expenses = transaction.table<Expense, string>('expenses')
+  const now = Date.now()
+  // 아직 '2회 €4.40 카드' 한 건으로 남아 있는 기기만 1회 €2.20 카드로 고친다.
+  const metro = seedExpenses.find((item) => item.id === 'milan-metro-1216')
+  const existing = await expenses.get('milan-metro-1216')
+  if (metro && existing && existing.amount === 4.4 && existing.paymentMethod === 'card') {
+    await expenses.update('milan-metro-1216', { amount: metro.amount, title: metro.title, note: metro.note, updatedAt: now })
+  }
+  for (const expense of seedExpenses) {
+    if (!addedExpenses29.includes(expense.id)) continue
+    if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
+  }
+  // 일정 상세에 남아 있는 '지하철 2회 카드 €4.40' 문구만 새 내역으로 바꾼다.
+  const pam = scheduleSeed.find((item) => item.id === 'milan-pam-mart')
+  const pamExisting = await schedule.get('milan-pam-mart')
+  if (pam && pamExisting && (pamExisting.detail ?? '').includes('지하철 2회 카드 €4.40')) {
+    await schedule.update('milan-pam-mart', { detail: pam.detail, updatedAt: now })
   }
 })
 

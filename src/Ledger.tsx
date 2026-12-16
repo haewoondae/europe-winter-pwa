@@ -4,20 +4,32 @@ import { changeData, db } from './db'
 import { Feedback, useAction } from './forms'
 import { ExchangeCalc } from './ExchangeCalc'
 import {
-  categories, expenseInput, localDate, numberFormat, paymentLabels, paymentMethodOf, paymentMethods, refundLabels, toKrw, type Expense, type PaymentMethod,
+  categories, eurKrwRate, expenseInput, localDate, numberFormat, paymentLabels, paymentMethodOf, paymentMethods, refundLabels, toKrw, type Expense, type PaymentMethod,
 } from './models'
 import styles from './Forms.module.css'
 
+// 원화(KRW) 지출과 유로(EUR) 지출을 원화로 환산한 금액을 함께 계산한다.
+// 유로 지출에 이미 원화 금액(krwAmount)이 들어 있으면 그 값을 쓰고(중복 환산 방지),
+// 환율이 비어 있는 유로 지출만 고정 기준 환율(eurKrwRate, 1€ = 1,450원)로 환산한다.
 function totals(items: Expense[]) {
   let eurCents = 0
-  let krw = 0
+  let krwOnly = 0
+  let eurKrw = 0
   let missing = 0
   for (const item of items) {
-    if (item.currency === 'EUR') eurCents += Math.round(item.amount * 100)
-    if (item.krwAmount === null) missing++
-    else krw += item.krwAmount
+    if (item.currency === 'KRW') {
+      krwOnly += item.krwAmount ?? item.amount
+      continue
+    }
+    eurCents += Math.round(item.amount * 100)
+    if (item.krwAmount === null) {
+      eurKrw += Math.round(item.amount * eurKrwRate)
+      missing++
+    } else {
+      eurKrw += item.krwAmount
+    }
   }
-  return { eur: eurCents / 100, krw, missing }
+  return { eur: eurCents / 100, krwOnly, eurKrw, krwEquivalent: krwOnly + eurKrw, missing }
 }
 
 // 전체 합계와 함께 카드·현금 각각의 합계·건수를 낸다. 결제수단이 없는 예전 지출은 카드로 센다.
@@ -50,13 +62,19 @@ export function Ledger() {
 
   return <section className={styles.stack}>
     <h2 className={styles.title}>가계부</h2>
-    <ExchangeCalc />
     {!data ? <p className={styles.muted}>지출을 불러오는 중이에요.</p> : <>
       <section className={styles.card} aria-label="지출 합계">
-        <h3 className={styles.subtitle}>원화 환산 합계</h3>
-        <strong className={styles.amount}>{numberFormat.format(total.krw)}원</strong>
-        <p className={styles.muted}>EUR 지출 €{numberFormat.format(total.eur)}
-          {total.missing > 0 && ` · 환율 미입력 ${total.missing}건`}</p>
+        <h3 className={styles.subtitle}>총 지출 (원화 환산)</h3>
+        <strong className={styles.amount}>약 {numberFormat.format(total.krwEquivalent)}원</strong>
+        <p className={styles.muted}>
+          원화 지출 {numberFormat.format(total.krwOnly)}원 + EUR 지출 €{numberFormat.format(total.eur)}
+          {total.eur > 0 && ` (약 ${numberFormat.format(total.eurKrw)}원)`}
+        </p>
+        <p className={styles.muted}>
+          {total.missing > 0
+            ? `환율 미입력 ${total.missing}건은 기준 환율 1€ = ₩${numberFormat.format(eurKrwRate)}으로 환산`
+            : '각 지출에 입력된 환율로 환산'}
+        </p>
         <ul className={styles.list} aria-label="결제수단별 합계">
           {(['card', 'cash'] as const).map((key) => {
             const sum = methods[key]
@@ -64,9 +82,9 @@ export function Ledger() {
             return <li className={styles.listRow} key={key}>
               <span className={`${styles.badge} ${key === 'cash' ? styles.badgeCash : ''}`}>{paymentMethods[key]}</span>
               <span className={styles.muted}>
-                {numberFormat.format(sum.krw)}원 환산
+                {numberFormat.format(sum.krwEquivalent)}원 환산
                 {sum.eur > 0 && ` · €${numberFormat.format(sum.eur)} 지출`}
-                {sum.missing > 0 && ` · 미환산 ${sum.missing}건`}
+                {sum.missing > 0 && ` · 환율 미입력 ${sum.missing}건`}
               </span>
             </li>
           })}
@@ -90,14 +108,15 @@ export function Ledger() {
             const sum = totals(group)
             return <li className={styles.listRow} key={key}>
               <span>{label}</span><span className={styles.muted}>
-                {numberFormat.format(sum.krw)}원 환산
+                {numberFormat.format(sum.krwEquivalent)}원 환산
                 {sum.eur > 0 && ` · €${numberFormat.format(sum.eur)} 지출`}
-                {sum.missing > 0 && ` · 미환산 ${sum.missing}건`}
+                {sum.missing > 0 && ` · 환율 미입력 ${sum.missing}건`}
               </span>
             </li>
           })}
         </ul>
       </section>
+      <ExchangeCalc />
       <ExpenseForm defaultRate={data.rate} />
       <Feedback state={action} />
       <div className={styles.between}>

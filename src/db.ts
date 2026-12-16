@@ -115,6 +115,11 @@ const seedExpenses: Expense[] = [
   { id: 'venice-magna-bevi-tasi', date: '2026-12-15', title: '마그나 베비 타시 치케티 (Magna Bevi Tasi)', category: 'food', currency: 'EUR', amount: 6, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '산 마르코 인근 바카로 · 치케티 2개 현금', updatedAt: 0, krwAmount: null },
   { id: 'venice-regina-corner', date: '2026-12-15', title: '레지나 코너 저녁 (Regina Corner Ristorante)', category: 'food', currency: 'EUR', amount: 56, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: 'Sestiere Dorsoduro 2934 · 베네치아 저녁 식사 현금 €56', updatedAt: 0, krwAmount: null },
   { id: 'uffizi-ticket', date: '2026-12-16', title: '우피치 미술관 당일권 (Uffizi intero)', category: 'ticket', currency: 'EUR', amount: 25, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '16/12/2026 09:15 입장 1인 · 예약코드 3Q4K73CZ · 카드 결제 €25', updatedAt: 0, krwAmount: null },
+  { id: 'florence-ciro-lunch', date: '2026-12-16', title: '치로 앤 선즈 점심 (Ciro and Sons)', category: 'food', currency: 'EUR', amount: 18, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: 'Via del Giglio 28/r, Firenze · 체크아웃 후 시내 산책하며 점심 · 현금 €18', updatedAt: 0, krwAmount: null },
+  { id: 'milan-starbucks-roastery', date: '2026-12-16', title: '스타벅스 리저브 로스터리 밀라노 (올레아토 아포가토)', category: 'food', currency: 'EUR', amount: 12, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: 'Oleato Affogato · Piazza Cordusio 3 Milano · 17:45 현금 €12', updatedAt: 0, krwAmount: null },
+  { id: 'milan-pam-mart', date: '2026-12-16', title: 'Pam local (마트)', category: 'food', currency: 'EUR', amount: 5.5, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '파스타 소스·생수 등 장보기 · 카드 €5.50', updatedAt: 0, krwAmount: null },
+  { id: 'milan-metro-1216', date: '2026-12-16', title: '밀라노 지하철 2회 (시내 이동·귀가)', category: 'transport', currency: 'EUR', amount: 4.4, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: 'ATM 1회권 €2.20 × 2회 비접촉 카드 (시내 이동 + 숙소 귀가)', updatedAt: 0, krwAmount: null },
+  { id: 'milan-airport-bus', date: '2026-12-17', title: 'Autostradale 공항버스 (밀라노 중앙역 → 말펜사 T1)', category: 'transport', currency: 'EUR', amount: 4.99, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'nonrefundable', note: '12/17 15:50 Milano Centrale(Via Sammartini) → 17:00 Malpensa T1 Partenze · 카드 €4.99 · 수하물 포함, 변경·환불 불가', updatedAt: 0, krwAmount: null },
 ]
 
 // 12/7 기준 바티칸·토스카나 투어, Italo 기차 및 누락된 가계부 지출을 반영한다.
@@ -637,6 +642,61 @@ db.version(27).stores({}).upgrade(async (transaction) => {
   }
   for (const expense of seedExpenses) {
     if (!addedExpenses27.includes(expense.id)) continue
+    if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
+  }
+})
+
+// 2026-12-16 피렌체 → 밀라노 1일차 실제 동선(점심·스타벅스 리저브·두오모와 브레라 야경·Pam 마트)과
+// 12/17 Autostradale 공항버스를 일정에 넣고, 같은 날 지출 5건(점심 €18 현금 · 올레아토 아포가토 €12 현금 ·
+// Pam 마트 €5.50 카드 · 지하철 2회 €4.40 카드 · 12/17 공항버스 €4.99 카드)을 가계부에 넣는다.
+// 예정으로 두었던 라리나센테 루프탑(milan-rinascente)은 실제로 가지 않아 지우고, 그 자리에 걸은 야경 코스를 넣는다.
+// 12/16 항목을 끼워 넣느라 뒤 항목의 순서가 밀리므로 시드 순서로 다시 매긴다.
+// 같은 ID가 이미 있으면 건너뛰어 로컬 수정을 덮어쓰지 않는다.
+const addedSchedule28 = [
+  'florence-ciro-lunch', 'milan-starbucks-roastery', 'milan-duomo-brera-night', 'milan-pam-mart', 'milan-airport-bus',
+]
+const addedExpenses28 = [
+  'florence-ciro-lunch', 'milan-starbucks-roastery', 'milan-pam-mart', 'milan-metro-1216', 'milan-airport-bus',
+]
+const removedSchedule28 = ['milan-rinascente']
+
+db.version(28).stores({}).upgrade(async (transaction) => {
+  const schedule = transaction.table<ScheduleItem, string>('schedule')
+  const expenses = transaction.table<Expense, string>('expenses')
+  const attachments = transaction.table<Attachment, string>('attachments')
+  const now = Date.now()
+  // 가지 않은 예정 일정은 지운다. 거기 붙여 둔 바우처·티켓이 있으면 새 야경 일정으로 옮겨 그대로 보이게 한다.
+  for (const attachment of await attachments.where('scheduleId').equals('milan-rinascente').toArray()) {
+    await attachments.update(attachment.id, { scheduleId: 'milan-duomo-brera-night', updatedAt: now })
+  }
+  for (const id of removedSchedule28) await schedule.delete(id)
+  for (const item of scheduleSeed) {
+    if (addedSchedule28.includes(item.id)) {
+      if (!(await schedule.get(item.id))) await schedule.put({ ...item, updatedAt: now })
+      continue
+    }
+    const existing = await schedule.get(item.id)
+    if (!existing) continue
+    const changes: Partial<ScheduleItem> = {}
+    if (existing.order !== item.order) changes.order = item.order
+    // 우피치는 09:15 입장에 10:30까지 봤다. 예전에 저장된 종료 시각(11:15)일 때만 고친다.
+    if (item.id === 'uffizi-gallery' && existing.endTime === '11:15' && item.endTime !== '11:15') {
+      changes.endTime = item.endTime
+      changes.detail = item.detail
+    }
+    // 피렌체 → 밀라노 기차는 10분 지연 운행이었다. 안내 문구에 아직 없을 때만 더한다.
+    if (item.id === 'train-milan' && !(existing.detail ?? '').includes('10분 지연')) {
+      changes.detail = item.detail
+    }
+    // 숙소 체크인은 16:28에 했다. 시각을 비워 둔 기기만 채운다.
+    if (item.id === 'milan-in' && !existing.startTime) {
+      changes.startTime = item.startTime
+      changes.detail = item.detail
+    }
+    if (Object.keys(changes).length) await schedule.update(item.id, { ...changes, updatedAt: now })
+  }
+  for (const expense of seedExpenses) {
+    if (!addedExpenses28.includes(expense.id)) continue
     if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
   }
 })

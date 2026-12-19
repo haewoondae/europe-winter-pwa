@@ -125,6 +125,10 @@ const seedExpenses: Expense[] = [
   { id: 'aurora-polar-lapland-1219', date: '2026-12-19', title: 'Polar Lapland 오로라 그룹 투어', category: 'ticket', currency: 'EUR', amount: 119, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: 'Guaranteed Northern Lights Group Tour · 19:00~00:00 예정 · Rovakatu 19 집결 · 미관측·기상 취소 시 100% 환불', updatedAt: 0, krwAmount: null },
   { id: 'milan-officina-riso-lunch', date: '2026-12-17', title: 'Officina del Riso Navigli (밀라노 점심)', category: 'food', currency: 'EUR', amount: 13.75, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: 'TheFork 50% 할인 적용 · 현금 결제', updatedAt: 0, krwAmount: null },
   { id: 'rov-husky-1219', date: '2026-12-19', title: "Santa's Husky Rides (산타 마을 워크인)", category: 'ticket', currency: 'EUR', amount: 65.5, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '산타클로스 마을 2.5km 허스키 썰매 · 현장 워크인 카드 결제', updatedAt: 0, krwAmount: null },
+  { id: 'rov-santas-pets-1219', date: '2026-12-19', title: "Santa's Pets 입장권", category: 'ticket', currency: 'EUR', amount: 15, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: "산타클로스 마을 Santa's Pets 입장권 · 현장 구매 · 현금 €15.00", updatedAt: 0, krwAmount: null },
+  { id: 'rov-salmon-1219', date: '2026-12-19', title: "연어 스테이크 (Santa's Salmon Place)", category: 'food', currency: 'EUR', amount: 33.5, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: "산타클로스 마을 Santa's Salmon Place · 연어 스테이크 · 카드 €33.50", updatedAt: 0, krwAmount: null },
+  { id: 'rov-bus-1219', date: '2026-12-19', title: '로바니에미 시내버스 왕복 (€3.30 × 2)', category: 'transport', currency: 'EUR', amount: 6.6, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '로바니에미 시내버스 아침·저녁 왕복 · €3.30 × 2 · 카드 €6.60', updatedAt: 0, krwAmount: null },
+  { id: 'rov-ksupermarket-1219', date: '2026-12-19', title: 'K-Supermarket 장보기 (로바니에미)', category: 'food', currency: 'EUR', amount: 10, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '로바니에미 K-Supermarket 장보기 · 카드 €10.00', updatedAt: 0, krwAmount: null },
 ]
 
 // 12/7 기준 바티칸·토스카나 투어, Italo 기차 및 누락된 가계부 지출을 반영한다.
@@ -827,6 +831,52 @@ db.version(32).stores({}).upgrade(async (transaction) => {
     if (existing.order !== item.order) changes.order = item.order
     // 체크아웃 일정에 아직 도시세 안내가 없는 기기만 시드 문구로 바꾼다(직접 고친 문구는 유지).
     if (item.id === 'milan-out' && (existing.detail ?? '') === '10:30 체크아웃 · 짐은 첸트랄레역 KiPoint에 맡기고 관광') {
+      changes.detail = item.detail
+    }
+    if (Object.keys(changes).length) await schedule.update(item.id, { ...changes, updatedAt: now })
+  }
+})
+
+// 2026-12-19 12/19 지출 4건(Santa's Pets 입장권 €15 현금 · 연어 스테이크 €33.50 카드 · 시내버스 왕복 €6.60 카드 · K-Supermarket 장보기 €10 카드)을 가계부에 반영한다.
+// 취소된 12/19 Polar Lapland 오로라 투어(€119)는 환불 입금이 확정될 때까지 지출을 그대로 둔다.
+// 12/17~19 빠진 일정(밀라노 두오모·라 리나센테·숙소 짐 찾기, 12/18 마트·Café Koti 사우나, 12/19 산타클로스 마을·Santa's Pets·연어 스테이크·K-Supermarket)을 넣는다.
+// 12/19 오로라 투어 일정은 지우지 않고 [취소] 표시·pending·voucher:false로 남긴다(직접 고친 제목은 건드리지 않음).
+// 12/17 체크아웃 안내의 짐 보관 문구가 아직 옛 문구(KiPoint)인 기기만 실제 흐름(숙소에 맡기고 돌아와 찾음)으로 바꾼다.
+// 항목을 끼워 넣느라 뒤 항목의 순서가 밀리므로 모든 일정 order를 시드 순서로 다시 매긴다.
+// 같은 ID가 이미 있으면 건너뛰어 로컬 수정을 덮어쓰지 않는다.
+const addedExpenses33 = ['rov-santas-pets-1219', 'rov-salmon-1219', 'rov-bus-1219', 'rov-ksupermarket-1219']
+const addedSchedule33 = [
+  'milan-duomo-1217', 'milan-rinascente-1217', 'milan-luggage-pickup-1217',
+  'rov-mart-1218', 'rov-koti-sauna-1218',
+  'rov-santa-village-1219', 'rov-santas-pets-1219', 'rov-salmon-1219', 'rov-ksupermarket-1219',
+]
+
+db.version(33).stores({}).upgrade(async (transaction) => {
+  const schedule = transaction.table<ScheduleItem, string>('schedule')
+  const expenses = transaction.table<Expense, string>('expenses')
+  const now = Date.now()
+  for (const expense of seedExpenses) {
+    if (!addedExpenses33.includes(expense.id)) continue
+    if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
+  }
+  for (const item of scheduleSeed) {
+    if (addedSchedule33.includes(item.id)) {
+      if (!(await schedule.get(item.id))) await schedule.put({ ...item, updatedAt: now })
+      continue
+    }
+    const existing = await schedule.get(item.id)
+    if (!existing) continue
+    const changes: Partial<ScheduleItem> = {}
+    if (existing.order !== item.order) changes.order = item.order
+    // 취소된 12/19 Polar Lapland 투어는 아직 [취소] 표시가 없는 기기만 새 문구로 바꾼다.
+    if (item.id === 'aurora-polar-lapland-1219' && !existing.title.startsWith('[취소]')) {
+      changes.title = item.title
+      changes.detail = item.detail
+      changes.status = item.status
+      changes.voucher = item.voucher
+    }
+    // 12/17 체크아웃 안내가 옛 문구(KiPoint 보관)로 남아 있는 기기만 새 문구로 바꾼다(직접 고친 문구는 유지).
+    if (item.id === 'milan-out' && existing.detail === '10:30 체크아웃 · 숙박세(도시세) €9.50 현금 납부 · 짐은 첸트랄레역 KiPoint에 맡기고 관광') {
       changes.detail = item.detail
     }
     if (Object.keys(changes).length) await schedule.update(item.id, { ...changes, updatedAt: now })

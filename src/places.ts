@@ -33,7 +33,12 @@ const lisaHouse: Place = { city: '피렌체', title: '리사하우스 2호점', 
 const milanoCentrale: Place = { city: '밀라노', title: 'Milano Centrale', point: [9.2060969, 45.4839709] }
 const anticoCortile: Place = { city: '밀라노', title: 'B&B Antico Cortile, Viale Monza 26, Milano', point: [9.2179524, 45.4897782] }
 const officinaRiso: Place = { city: '밀라노', title: 'Officina del Riso Navigli, Alzaia Naviglio Grande 62, Milano', point: [9.1699795, 45.4509456] }
+const milanDuomo: Place = { city: '밀라노', title: 'Duomo di Milano, Piazza del Duomo, Milano', point: [9.1919265, 45.4640976] }
+const rinascente: Place = { city: '밀라노', title: 'La Rinascente, Via Santa Radegonda 10, Milano', point: [9.1920968, 45.4650275] }
 const santaHusky: Place = { city: '로바니에미', title: "Santa's Husky Rides, Joulumaantie 4, Rovaniemi (산타클로스 마을)", point: [25.8554971, 66.5448687] }
+const santaVillage: Place = { city: '로바니에미', title: 'Santa Claus Village, Tähtikuja 1, Rovaniemi', point: [25.8476064, 66.5435112] }
+const santasPets: Place = { city: '로바니에미', title: "Santa's Pets, Pukinpolku 12, Rovaniemi (산타클로스 마을)", point: [25.8520391, 66.5434518] }
+const salmonPlace: Place = { city: '로바니에미', title: "Santa's Salmon Place, Pukinpolku 5, Rovaniemi (산타클로스 마을)", point: [25.8540734, 66.5432731] }
 const mxp: Place = { city: '밀라노', title: 'Milan Malpensa Airport Terminal 1', point: [8.711, 45.631] }
 const dianaPark: Place = { city: '헬싱키', title: 'Hostel Diana Park, Uudenmaankatu 9, Helsinki', point: [24.9418501, 60.1649831] }
 
@@ -49,11 +54,14 @@ const knownPlaces: Record<string, Place[]> = {
   'florence-in': [lisaHouse], 'florence-out': [lisaHouse],
   'train-milan': [firenzeSmn, milanoCentrale],
   'milan-in': [anticoCortile], 'milan-out': [anticoCortile], 'milan-officina-riso-lunch': [officinaRiso],
+  'milan-duomo-1217': [milanDuomo], 'milan-rinascente-1217': [rinascente], 'milan-luggage-pickup-1217': [anticoCortile],
   'hel-in': [dianaPark], 'hel-out': [dianaPark],
   'train-rov': [hel, rovStation], 'train-hel': [rovStation, station],
   'rov-in-first': [koti], 'rov-out-first': [koti], 'rov-in-second': [koti], 'rov-out-second': [koti],
+  'rov-koti-sauna-1218': [koti],
   'aurora-lapland': [pubUitto], 'rov-gap': [dormHilli3],
   'aurora-polar-lapland-1219': [polarLapland], 'rov-husky-1219': [santaHusky],
+  'rov-santa-village-1219': [santaVillage], 'rov-santas-pets-1219': [santasPets], 'rov-salmon-1219': [salmonPlace],
   'flight-home': [hel], 'arrival-icn': [icn],
 }
 

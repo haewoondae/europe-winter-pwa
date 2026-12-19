@@ -136,7 +136,7 @@ const items: SeedItem[] = [
   { id: 'train-rov', day: 10, city: '헬싱키 · 로바니에미', type: 'train', status: 'confirmed', startTime: '04:52', endTime: '14:41', title: '헬싱키 공항 → 로바니에미', detail: 'VR 기차', voucher: true },
   { id: 'rov-in-first', day: 10, city: '로바니에미', type: 'lodging', status: 'confirmed', title: 'Hostel Café Koti 체크인', detail: '12/18–19 · 1박', voucher: true },
   { id: 'aurora-lapland', day: 10, city: '로바니에미', type: 'sight', status: 'confirmed', startTime: '18:30', endTime: '00:30', title: '오로라 헌트 버스 투어 (Lapland Explorers)', detail: 'Guaranteed Aurora Hunt Group Tour · Pub Uitto 앞 미팅(Korkalonkatu 23) 18:30 출발 ~ 다음 날 00:30 · 실제 출발 시각은 당일 메일로 확정', service: 'Lapland Explorers', voucher: true },
-  { id: 'rov-out-first', day: 11, city: '로바니에미', type: 'lodging', status: 'confirmed', title: 'Hostel Café Koti 체크아웃' },
+  { id: 'rov-out-first', day: 11, city: '로바니에미', type: 'lodging', status: 'confirmed', title: 'Hostel Café Koti 체크아웃', detail: '11:00 체크아웃 · 캐리어는 Café Koti에 overnight 보관(현금 €5.00, 가계부 반영) · 백팩만 챙겨 Dorm Hilli3로' },
   { id: 'rov-gap', day: 11, city: '로바니에미', type: 'lodging', status: 'confirmed', startTime: '16:00', title: 'Dorm Hilli3 체크인 (Aakenus)', detail: '12/19 16:00 – 12/20 11:00 · 1박 · Koskikatu 47 (본관 리셉션에서 체크인) · Best Available Rate Room Only · €75 결제 완료 · 환불·변경 불가 · 침구류 €15 현장 별도', voucher: true },
   { id: 'rov-in-second', day: 12, city: '로바니에미', type: 'lodging', status: 'confirmed', title: 'Hostel Café Koti 체크인', detail: '12/20–21 · 1박', voucher: true },
   { id: 'rov-out-second', day: 13, city: '로바니에미', type: 'lodging', status: 'confirmed', title: 'Hostel Café Koti 체크아웃' },

@@ -121,6 +121,8 @@ const seedExpenses: Expense[] = [
   { id: 'milan-metro-1216', date: '2026-12-16', title: '밀라노 지하철 1회 (시내 이동)', category: 'transport', currency: 'EUR', amount: 2.2, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '12/16 밀라노 지하철 1회 비접촉 카드 결제 €2.20 (ATM 1회권 · 시내 이동)', updatedAt: 0, krwAmount: null },
   { id: 'milan-metro-1216-cash', date: '2026-12-16', title: '밀라노 지하철 1회 (현금)', category: 'transport', currency: 'EUR', amount: 2, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '12/16 밀라노 지하철 1회 현금 €2.00 (숙소 귀가)', updatedAt: 0, krwAmount: null },
   { id: 'milan-airport-bus', date: '2026-12-17', title: 'Autostradale 공항버스 (밀라노 중앙역 → 말펜사 T1)', category: 'transport', currency: 'EUR', amount: 4.99, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'nonrefundable', note: '12/17 15:50 Milano Centrale(Via Sammartini) → 17:00 Malpensa T1 Partenze · 카드 €4.99 · 수하물 포함, 변경·환불 불가', updatedAt: 0, krwAmount: null },
+  { id: 'rov-mart-1218', date: '2026-12-18', title: '마트 장보기 (로바니에미)', category: 'food', currency: 'EUR', amount: 8.15, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '로바니에미 시내 마트 장보기 · 현금 €8.15', updatedAt: 0, krwAmount: null },
+  { id: 'rov-koti-luggage-1219', date: '2026-12-19', title: 'Hostel Café Koti 캐리어 보관 (overnight)', category: 'lodging', currency: 'EUR', amount: 5, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '체크아웃 후 캐리어를 Café Koti에 overnight 보관 · 현금 €5.00', updatedAt: 0, krwAmount: null },
 ]
 
 // 12/7 기준 바티칸·토스카나 투어, Italo 기차 및 누락된 가계부 지출을 반영한다.
@@ -726,6 +728,26 @@ db.version(29).stores({}).upgrade(async (transaction) => {
   const pamExisting = await schedule.get('milan-pam-mart')
   if (pam && pamExisting && (pamExisting.detail ?? '').includes('지하철 2회 카드 €4.40')) {
     await schedule.update('milan-pam-mart', { detail: pam.detail, updatedAt: now })
+  }
+})
+
+// 2026-12-18~19 로바니에미 현금 지출 2건: 12/18 마트 장보기 €8.15, 12/19 Café Koti 캐리어 overnight 보관 €5.00.
+// 12/19 Café Koti 체크아웃 일정에 아직 보관 안내가 없으면 현재 시드와 같은 문구로 채운다(직접 고친 문구는 유지).
+// 같은 ID가 이미 있으면 건너뛰어 로컬 수정을 덮어쓰지 않는다.
+const addedExpenses30 = ['rov-mart-1218', 'rov-koti-luggage-1219']
+
+db.version(30).stores({}).upgrade(async (transaction) => {
+  const schedule = transaction.table<ScheduleItem, string>('schedule')
+  const expenses = transaction.table<Expense, string>('expenses')
+  const now = Date.now()
+  for (const expense of seedExpenses) {
+    if (!addedExpenses30.includes(expense.id)) continue
+    if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
+  }
+  const checkout = scheduleSeed.find((item) => item.id === 'rov-out-first')
+  const checkoutExisting = await schedule.get('rov-out-first')
+  if (checkout && checkoutExisting && !checkoutExisting.detail) {
+    await schedule.update('rov-out-first', { detail: checkout.detail, updatedAt: now })
   }
 })
 

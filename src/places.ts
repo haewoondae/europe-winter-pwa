@@ -32,6 +32,8 @@ const firenzeSmn: Place = { city: '피렌체', title: 'Firenze Santa Maria Novel
 const lisaHouse: Place = { city: '피렌체', title: '리사하우스 2호점', point: [11.2441, 43.7795] }
 const milanoCentrale: Place = { city: '밀라노', title: 'Milano Centrale', point: [9.2060969, 45.4839709] }
 const anticoCortile: Place = { city: '밀라노', title: 'B&B Antico Cortile, Viale Monza 26, Milano', point: [9.2179524, 45.4897782] }
+const officinaRiso: Place = { city: '밀라노', title: 'Officina del Riso Navigli, Alzaia Naviglio Grande 62, Milano', point: [9.1699795, 45.4509456] }
+const santaHusky: Place = { city: '로바니에미', title: "Santa's Husky Rides, Joulumaantie 4, Rovaniemi (산타클로스 마을)", point: [25.8554971, 66.5448687] }
 const mxp: Place = { city: '밀라노', title: 'Milan Malpensa Airport Terminal 1', point: [8.711, 45.631] }
 const dianaPark: Place = { city: '헬싱키', title: 'Hostel Diana Park, Uudenmaankatu 9, Helsinki', point: [24.9418501, 60.1649831] }
 
@@ -46,12 +48,12 @@ const knownPlaces: Record<string, Place[]> = {
   'train-florence': [hotelGalles, firenzeSmn],
   'florence-in': [lisaHouse], 'florence-out': [lisaHouse],
   'train-milan': [firenzeSmn, milanoCentrale],
-  'milan-in': [anticoCortile], 'milan-out': [anticoCortile],
+  'milan-in': [anticoCortile], 'milan-out': [anticoCortile], 'milan-officina-riso-lunch': [officinaRiso],
   'hel-in': [dianaPark], 'hel-out': [dianaPark],
   'train-rov': [hel, rovStation], 'train-hel': [rovStation, station],
   'rov-in-first': [koti], 'rov-out-first': [koti], 'rov-in-second': [koti], 'rov-out-second': [koti],
   'aurora-lapland': [pubUitto], 'rov-gap': [dormHilli3],
-  'aurora-polar-lapland-1219': [polarLapland],
+  'aurora-polar-lapland-1219': [polarLapland], 'rov-husky-1219': [santaHusky],
   'flight-home': [hel], 'arrival-icn': [icn],
 }
 

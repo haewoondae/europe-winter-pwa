@@ -81,7 +81,7 @@ const seedExpenses: Expense[] = [
   { id: 'florence-tax', date: '2026-12-13', title: '리사 하우스 도시세 (1인 1박 €6)', category: 'lodging', currency: 'EUR', amount: 18, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '리사 하우스 3박(12/13~16) 숙박세(도시세) · 체크인 시 현금 결제 실제 €18 (1인 1박 €6 × 3박) · 예상 €18과 동일', updatedAt: 0, krwAmount: null },
   { id: 'italo-milan', date: '2026-12-16', title: 'Italo 9928 피렌체 → 밀라노', category: 'train', currency: 'EUR', amount: 30.32, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: 'Prima Business 2호차 54번 (좌석 지정 €4 포함)', updatedAt: 0, krwAmount: null },
   { id: 'milan-stay', date: '2026-12-16', title: 'B&B Antico Cortile 1박', category: 'lodging', currency: 'KRW', amount: 93902, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'freecancel', note: '아고다 · 디럭스 더블룸 · 조식 포함', updatedAt: 0, krwAmount: 93902 },
-  { id: 'milan-tax', date: '2026-12-16', title: 'B&B Antico Cortile 현장 세금·봉사료', category: 'lodging', currency: 'KRW', amount: 13676, paymentStatus: 'onsite', paymentMethod: 'card', refundPolicy: 'na', note: '아고다 바우처 기준 (€9.50 상당) · 현장 결제', updatedAt: 0, krwAmount: 13676 },
+  { id: 'milan-tax', date: '2026-12-17', title: 'B&B Antico Cortile 숙박세 (도시세)', category: 'lodging', currency: 'EUR', amount: 9.5, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: 'B&B Antico Cortile 1박 숙박세(도시세) · 체크아웃 시 현금 €9.50 납부', updatedAt: 0, krwAmount: null },
   { id: 'vr-out', date: '2026-12-18', title: 'VR 헬싱키 → 로바니에미', category: 'train', currency: 'EUR', amount: 102.60, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', updatedAt: 0, krwAmount: null },
   { id: 'koti-1', date: '2026-12-18', title: 'Hostel Café Koti 첫 숙박', category: 'lodging', currency: 'EUR', amount: 55.80, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'nonrefundable', updatedAt: 0, krwAmount: null },
   { id: 'koti-2', date: '2026-12-20', title: 'Hostel Café Koti 두 번째 숙박', category: 'lodging', currency: 'EUR', amount: 55.80, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'nonrefundable', updatedAt: 0, krwAmount: null },
@@ -123,6 +123,8 @@ const seedExpenses: Expense[] = [
   { id: 'rov-mart-1218', date: '2026-12-18', title: '마트 장보기 (로바니에미)', category: 'food', currency: 'EUR', amount: 8.15, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '로바니에미 시내 마트 장보기 · 현금 €8.15', updatedAt: 0, krwAmount: null },
   { id: 'rov-koti-luggage-1219', date: '2026-12-19', title: 'Hostel Café Koti 캐리어 보관 (overnight)', category: 'lodging', currency: 'EUR', amount: 5, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '체크아웃 후 캐리어를 Café Koti에 overnight 보관 · 현금 €5.00', updatedAt: 0, krwAmount: null },
   { id: 'aurora-polar-lapland-1219', date: '2026-12-19', title: 'Polar Lapland 오로라 그룹 투어', category: 'ticket', currency: 'EUR', amount: 119, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: 'Guaranteed Northern Lights Group Tour · 19:00~00:00 예정 · Rovakatu 19 집결 · 미관측·기상 취소 시 100% 환불', updatedAt: 0, krwAmount: null },
+  { id: 'milan-officina-riso-lunch', date: '2026-12-17', title: 'Officina del Riso Navigli (밀라노 점심)', category: 'food', currency: 'EUR', amount: 13.75, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: 'TheFork 50% 할인 적용 · 현금 결제', updatedAt: 0, krwAmount: null },
+  { id: 'rov-husky-1219', date: '2026-12-19', title: "Santa's Husky Rides (산타 마을 워크인)", category: 'ticket', currency: 'EUR', amount: 65.5, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '산타클로스 마을 2.5km 허스키 썰매 · 현장 워크인 카드 결제', updatedAt: 0, krwAmount: null },
 ]
 
 // 12/7 기준 바티칸·토스카나 투어, Italo 기차 및 누락된 가계부 지출을 반영한다.
@@ -784,6 +786,48 @@ db.version(31).stores({}).upgrade(async (transaction) => {
       changes.detail = item.detail
       changes.status = item.status
       changes.voucher = item.voucher
+    }
+    if (Object.keys(changes).length) await schedule.update(item.id, { ...changes, updatedAt: now })
+  }
+})
+
+// 2026-12-17 밀라노 지출 2건(도시세 €9.50 현금 · Officina del Riso 점심 €13.75 현금)과 12/19 Santa's Husky Rides(€65.50 카드)를 가계부에 반영한다.
+// milan-tax는 예상치(13,676원 · onsite · 카드)로 남아 있는 기기만 실제 납부(€9.50 현금)로 바꾼다(직접 고친 값은 유지).
+// 12/17 점심과 12/19 허스키 일정을 끼워 넣느라 뒤 항목의 순서가 밀리므로 시드 순서로 다시 매긴다.
+// 같은 ID가 이미 있으면 건너뛰어 로컬 수정을 덮어쓰지 않는다.
+const addedExpenses32 = ['milan-officina-riso-lunch', 'rov-husky-1219']
+const addedSchedule32 = ['milan-officina-riso-lunch', 'rov-husky-1219']
+
+db.version(32).stores({}).upgrade(async (transaction) => {
+  const schedule = transaction.table<ScheduleItem, string>('schedule')
+  const expenses = transaction.table<Expense, string>('expenses')
+  const now = Date.now()
+  // 아직 예상치(원화 13,676원 · 현장 결제)로 남아 있는 기기만 실제 납부 내역으로 바꾼다.
+  const milanTax = seedExpenses.find((item) => item.id === 'milan-tax')
+  const taxExisting = await expenses.get('milan-tax')
+  if (milanTax && taxExisting && taxExisting.currency === 'KRW' && taxExisting.paymentStatus === 'onsite') {
+    await expenses.update('milan-tax', {
+      date: milanTax.date, title: milanTax.title, currency: milanTax.currency, amount: milanTax.amount,
+      paymentStatus: milanTax.paymentStatus, paymentMethod: milanTax.paymentMethod, refundPolicy: milanTax.refundPolicy,
+      note: milanTax.note, krwAmount: milanTax.krwAmount, updatedAt: now,
+    })
+  }
+  for (const expense of seedExpenses) {
+    if (!addedExpenses32.includes(expense.id)) continue
+    if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
+  }
+  for (const item of scheduleSeed) {
+    if (addedSchedule32.includes(item.id)) {
+      if (!(await schedule.get(item.id))) await schedule.put({ ...item, updatedAt: now })
+      continue
+    }
+    const existing = await schedule.get(item.id)
+    if (!existing) continue
+    const changes: Partial<ScheduleItem> = {}
+    if (existing.order !== item.order) changes.order = item.order
+    // 체크아웃 일정에 아직 도시세 안내가 없는 기기만 시드 문구로 바꾼다(직접 고친 문구는 유지).
+    if (item.id === 'milan-out' && (existing.detail ?? '') === '10:30 체크아웃 · 짐은 첸트랄레역 KiPoint에 맡기고 관광') {
+      changes.detail = item.detail
     }
     if (Object.keys(changes).length) await schedule.update(item.id, { ...changes, updatedAt: now })
   }

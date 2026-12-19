@@ -87,7 +87,6 @@ const seedExpenses: Expense[] = [
   { id: 'koti-2', date: '2026-12-20', title: 'Hostel Café Koti 두 번째 숙박', category: 'lodging', currency: 'EUR', amount: 55.80, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'nonrefundable', updatedAt: 0, krwAmount: null },
   { id: 'vr-back', date: '2026-12-21', title: 'VR 로바니에미 → 헬싱키', category: 'train', currency: 'EUR', amount: 65, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', updatedAt: 0, krwAmount: null },
   { id: 'hel-stay', date: '2026-12-21', title: 'Hostel Diana Park 1박', category: 'lodging', currency: 'KRW', amount: 45345, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'nonrefundable', note: '아고다 · 6베드 혼성 도미토리 1침대', updatedAt: 0, krwAmount: 45345 },
-  { id: 'aurora-lapland', date: '2026-12-18', title: 'Lapland Explorers 오로라 헌트 버스 투어', category: 'ticket', currency: 'EUR', amount: 95.95, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: 'Guaranteed Aurora Hunt Group Tour · €95 + 예약 수수료 €0.95 · Stripe 카드 결제 (끝자리 7777)', updatedAt: 0, krwAmount: null },
   { id: 'rome-mcdonalds', date: '2026-12-11', title: '맥도날드', category: 'food', currency: 'EUR', amount: 3.4, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '간단 점심', updatedAt: 0, krwAmount: null },
   { id: 'rome-pantheon-inside', date: '2026-12-11', title: '판테온 입장', category: 'ticket', currency: 'EUR', amount: 7, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', updatedAt: 0, krwAmount: null },
   { id: 'rome-piccolo-buco', date: '2026-12-11', title: '피콜로 부코', category: 'food', currency: 'EUR', amount: 21, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: 'Burrata Margherita', updatedAt: 0, krwAmount: null },
@@ -123,6 +122,7 @@ const seedExpenses: Expense[] = [
   { id: 'milan-airport-bus', date: '2026-12-17', title: 'Autostradale 공항버스 (밀라노 중앙역 → 말펜사 T1)', category: 'transport', currency: 'EUR', amount: 4.99, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'nonrefundable', note: '12/17 15:50 Milano Centrale(Via Sammartini) → 17:00 Malpensa T1 Partenze · 카드 €4.99 · 수하물 포함, 변경·환불 불가', updatedAt: 0, krwAmount: null },
   { id: 'rov-mart-1218', date: '2026-12-18', title: '마트 장보기 (로바니에미)', category: 'food', currency: 'EUR', amount: 8.15, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '로바니에미 시내 마트 장보기 · 현금 €8.15', updatedAt: 0, krwAmount: null },
   { id: 'rov-koti-luggage-1219', date: '2026-12-19', title: 'Hostel Café Koti 캐리어 보관 (overnight)', category: 'lodging', currency: 'EUR', amount: 5, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '체크아웃 후 캐리어를 Café Koti에 overnight 보관 · 현금 €5.00', updatedAt: 0, krwAmount: null },
+  { id: 'aurora-polar-lapland-1219', date: '2026-12-19', title: 'Polar Lapland 오로라 그룹 투어', category: 'ticket', currency: 'EUR', amount: 119, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: 'Guaranteed Northern Lights Group Tour · 19:00~00:00 예정 · Rovakatu 19 집결 · 미관측·기상 취소 시 100% 환불', updatedAt: 0, krwAmount: null },
 ]
 
 // 12/7 기준 바티칸·토스카나 투어, Italo 기차 및 누락된 가계부 지출을 반영한다.
@@ -748,6 +748,44 @@ db.version(30).stores({}).upgrade(async (transaction) => {
   const checkoutExisting = await schedule.get('rov-out-first')
   if (checkout && checkoutExisting && !checkoutExisting.detail) {
     await schedule.update('rov-out-first', { detail: checkout.detail, updatedAt: now })
+  }
+})
+
+// 2026-12-19: 12/18 Lapland Explorers 오로라 헌트 버스 투어가 기상 악화로 취소되어 취소된 지출(€95.95 카드)을 가계부에서 뺀다.
+// 같은 날 확정된 Polar Lapland 오로라 그룹 투어(€119.00 카드)를 넣고, 12/19 일정에도 추가한다.
+// 12/18 취소된 투어 일정은 지우지 않고 제목 앞 [취소]와 환불 안내 문구로 남긴다(직접 고친 제목은 건드리지 않음).
+// 12/19 항목을 끼워 넣느라 뒤 항목의 순서가 밀리므로 시드 순서로 다시 매긴다.
+// 같은 ID가 이미 있으면 건너뛰어 로컬 수정을 덮어쓰지 않는다.
+const addedExpenses31 = ['aurora-polar-lapland-1219']
+const removedExpenses31 = ['aurora-lapland']
+const addedSchedule31 = ['aurora-polar-lapland-1219']
+
+db.version(31).stores({}).upgrade(async (transaction) => {
+  const schedule = transaction.table<ScheduleItem, string>('schedule')
+  const expenses = transaction.table<Expense, string>('expenses')
+  const now = Date.now()
+  for (const id of removedExpenses31) await expenses.delete(id)
+  for (const expense of seedExpenses) {
+    if (!addedExpenses31.includes(expense.id)) continue
+    if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
+  }
+  for (const item of scheduleSeed) {
+    if (addedSchedule31.includes(item.id)) {
+      if (!(await schedule.get(item.id))) await schedule.put({ ...item, updatedAt: now })
+      continue
+    }
+    const existing = await schedule.get(item.id)
+    if (!existing) continue
+    const changes: Partial<ScheduleItem> = {}
+    if (existing.order !== item.order) changes.order = item.order
+    // 취소된 Lapland Explorers 투어는 아직 [취소] 표시가 없는 기기만 새 문구로 바꾼다.
+    if (item.id === 'aurora-lapland' && !existing.title.startsWith('[취소]')) {
+      changes.title = item.title
+      changes.detail = item.detail
+      changes.status = item.status
+      changes.voucher = item.voucher
+    }
+    if (Object.keys(changes).length) await schedule.update(item.id, { ...changes, updatedAt: now })
   }
 })
 

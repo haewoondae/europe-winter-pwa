@@ -13,6 +13,7 @@ const rovStation: Place = { city: '로바니에미', title: 'Rovaniemi Railway S
 const koti: Place = { city: '로바니에미', title: 'Hostel Café Koti', point: [25.732, 66.500] }
 const dormHilli3: Place = { city: '로바니에미', title: 'Dorm Hilli3 / Aakenus, Koskikatu 47, Rovaniemi', point: [25.7169, 66.5058] }
 const pubUitto: Place = { city: '로바니에미', title: 'Pub Uitto, Korkalonkatu 23, Rovaniemi (오로라 투어 미팅)', point: [25.7319, 66.5014] }
+const polarLapland: Place = { city: '로바니에미', title: 'Polar Lapland Office, Rovakatu 19, Rovaniemi', point: [25.7294, 66.503] }
 const fco: Place = { city: '로마', title: 'Rome Fiumicino Airport Terminal 3', point: [12.251, 41.795] }
 const romeHello: Place = { city: '로마', title: 'The RomeHello', point: [12.4942, 41.9034] }
 const cipro: Place = { city: '로마', title: 'Cipro Metro Station (바티칸 투어 미팅)', point: [12.4471862, 41.9076021] }
@@ -50,6 +51,7 @@ const knownPlaces: Record<string, Place[]> = {
   'train-rov': [hel, rovStation], 'train-hel': [rovStation, station],
   'rov-in-first': [koti], 'rov-out-first': [koti], 'rov-in-second': [koti], 'rov-out-second': [koti],
   'aurora-lapland': [pubUitto], 'rov-gap': [dormHilli3],
+  'aurora-polar-lapland-1219': [polarLapland],
   'flight-home': [hel], 'arrival-icn': [icn],
 }
 

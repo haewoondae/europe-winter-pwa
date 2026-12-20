@@ -122,13 +122,16 @@ const seedExpenses: Expense[] = [
   { id: 'milan-airport-bus', date: '2026-12-17', title: 'Autostradale 공항버스 (밀라노 중앙역 → 말펜사 T1)', category: 'transport', currency: 'EUR', amount: 4.99, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'nonrefundable', note: '12/17 15:50 Milano Centrale(Via Sammartini) → 17:00 Malpensa T1 Partenze · 카드 €4.99 · 수하물 포함, 변경·환불 불가', updatedAt: 0, krwAmount: null },
   { id: 'rov-mart-1218', date: '2026-12-18', title: '마트 장보기 (로바니에미)', category: 'food', currency: 'EUR', amount: 8.15, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '로바니에미 시내 마트 장보기 · 현금 €8.15', updatedAt: 0, krwAmount: null },
   { id: 'rov-koti-luggage-1219', date: '2026-12-19', title: 'Hostel Café Koti 캐리어 보관 (overnight)', category: 'lodging', currency: 'EUR', amount: 5, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '체크아웃 후 캐리어를 Café Koti에 overnight 보관 · 현금 €5.00', updatedAt: 0, krwAmount: null },
-  { id: 'aurora-polar-lapland-1219', date: '2026-12-19', title: 'Polar Lapland 오로라 그룹 투어', category: 'ticket', currency: 'EUR', amount: 119, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: 'Guaranteed Northern Lights Group Tour · 19:00~00:00 예정 · Rovakatu 19 집결 · 미관측·기상 취소 시 100% 환불', updatedAt: 0, krwAmount: null },
+  // 12/19 Polar Lapland 오로라 그룹 투어는 기상 악화로 취소되어 전액 환불을 기다리는 중이다. 사용자 지시(2026-12-20 "그 환불 예정인건 총액에서 빼줘.")로
+  // 가계부 지출 총액에서 빼서 seedExpenses에 넣지 않는다(일정에는 취소 기록으로 남아 있음). v34 마이그레이션에서 기존 기기의 지출도 지운다.
   { id: 'milan-officina-riso-lunch', date: '2026-12-17', title: 'Officina del Riso Navigli (밀라노 점심)', category: 'food', currency: 'EUR', amount: 13.75, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: 'TheFork 50% 할인 적용 · 현금 결제', updatedAt: 0, krwAmount: null },
   { id: 'rov-husky-1219', date: '2026-12-19', title: "Santa's Husky Rides (산타 마을 워크인)", category: 'ticket', currency: 'EUR', amount: 65.5, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '산타클로스 마을 2.5km 허스키 썰매 · 현장 워크인 카드 결제', updatedAt: 0, krwAmount: null },
   { id: 'rov-santas-pets-1219', date: '2026-12-19', title: "Santa's Pets 입장권", category: 'ticket', currency: 'EUR', amount: 15, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: "산타클로스 마을 Santa's Pets 입장권 · 현장 구매 · 현금 €15.00", updatedAt: 0, krwAmount: null },
   { id: 'rov-salmon-1219', date: '2026-12-19', title: "연어 스테이크 (Santa's Salmon Place)", category: 'food', currency: 'EUR', amount: 33.5, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: "산타클로스 마을 Santa's Salmon Place · 연어 스테이크 · 카드 €33.50", updatedAt: 0, krwAmount: null },
   { id: 'rov-bus-1219', date: '2026-12-19', title: '로바니에미 시내버스 왕복 (€3.30 × 2)', category: 'transport', currency: 'EUR', amount: 6.6, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '로바니에미 시내버스 아침·저녁 왕복 · €3.30 × 2 · 카드 €6.60', updatedAt: 0, krwAmount: null },
   { id: 'rov-ksupermarket-1219', date: '2026-12-19', title: 'K-Supermarket 장보기 (로바니에미)', category: 'food', currency: 'EUR', amount: 10, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '로바니에미 K-Supermarket 장보기 · 카드 €10.00', updatedAt: 0, krwAmount: null },
+  { id: 'aurora-book-lapland-1220', date: '2026-12-20', title: 'Book Lapland Super Bus (Unlimited Time & Mileage)', category: 'ticket', currency: 'EUR', amount: 219, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: 'Unlimited Time & Mileage Northern Lights Group Tour · 17:30 Koskikatu 22 출발(17:15 집합) · 스웨덴 Abisko 방향 · 100% 보장 · 카드 €219.00', updatedAt: 0, krwAmount: null },
+  { id: 'rov-roka-1220', date: '2026-12-20', title: 'Ravintola Roka Street Bistro (로바니에미 점심)', category: 'food', currency: 'EUR', amount: 33.4, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: 'Ainonkatu 3, Rovaniemi · 점심 식사 · 카드 €33.40', updatedAt: 0, krwAmount: null },
 ]
 
 // 12/7 기준 바티칸·토스카나 투어, Italo 기차 및 누락된 가계부 지출을 반영한다.
@@ -882,6 +885,35 @@ db.version(33).stores({}).upgrade(async (transaction) => {
     if (Object.keys(changes).length) await schedule.update(item.id, { ...changes, updatedAt: now })
   }
 })
+
+db.version(34).stores({}).upgrade(async (transaction) => {
+  const schedule = transaction.table<ScheduleItem, string>('schedule')
+  const expenses = transaction.table<Expense, string>('expenses')
+  const now = Date.now()
+  for (const id of removedExpenses34) await expenses.delete(id)
+  for (const expense of seedExpenses) {
+    if (!addedExpenses34.includes(expense.id)) continue
+    if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
+  }
+  for (const item of scheduleSeed) {
+    if (addedSchedule34.includes(item.id)) {
+      if (!(await schedule.get(item.id))) await schedule.put({ ...item, updatedAt: now })
+      continue
+    }
+    const existing = await schedule.get(item.id)
+    if (!existing || existing.order === item.order) continue
+    await schedule.update(item.id, { order: item.order, updatedAt: now })
+  }
+})
+
+// 2026-12-20: 12/20 지출 2건(Book Lapland Super Bus €219.00 카드 · Ravintola Roka Street Bistro 점심 €33.40 카드)을 가계부에 반영한다.
+// 환불 입금을 기다리던 12/19 Polar Lapland €119.00 카드(aurora-polar-lapland-1219)는 사용자 지시로 가계부에서 뺀다(일정의 취소 기록은 그대로 둔다).
+// 12/20 일정에 Ounasvaara 전망대·Roka 점심·Book Lapland Super Bus 투어(17:30)를 넣는다. 예약번호는 넣지 않는다.
+// 항목을 끼워 넣느라 뒤 항목의 순서가 밀리므로 모든 일정 order를 시드 순서로 다시 매긴다.
+// 같은 ID가 이미 있으면 건너뛰어 로컬 수정을 덮어쓰지 않는다.
+const addedExpenses34 = ['aurora-book-lapland-1220', 'rov-roka-1220']
+const removedExpenses34 = ['aurora-polar-lapland-1219']
+const addedSchedule34 = ['rov-ounasvaara-1220', 'rov-roka-1220', 'aurora-book-lapland-1220']
 
 db.on('populate', async () => {
   await db.schedule.bulkAdd(scheduleSeed)

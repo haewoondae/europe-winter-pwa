@@ -154,9 +154,15 @@ const items: SeedItem[] = [
   { id: 'rov-gap', day: 11, city: '로바니에미', type: 'lodging', status: 'confirmed', startTime: '16:00', title: 'Dorm Hilli3 체크인 (Aakenus)', detail: '12/19 16:00 – 12/20 11:00 · 1박 · Koskikatu 47 (본관 리셉션에서 체크인) · Best Available Rate Room Only · €75 결제 완료 · 환불·변경 불가 · 침구류 €15 현장 별도', voucher: true },
   // 12/19 산타 마을에서 돌아온 뒤 K-Supermarket에서 장을 봤다.
   { id: 'rov-ksupermarket-1219', day: 11, city: '로바니에미', type: 'meal', status: 'confirmed', title: 'K-Supermarket 장보기 (로바니에미)', detail: '로바니에미 시내 K-Supermarket · 장보기 · 카드 €10.00 결제(가계부 반영)', mapUrl: 'https://www.google.com/maps/search/?api=1&query=K-Supermarket+Rovaniemi' },
-  // 12/19 19:00 Polar Lapland 오로라 그룹 투어는 기상 악화로 취소됐다(전액 환불 요청, 입금 대기). 가계부 €119는 환불 확정 전까지 유지한다.
+  // 12/19 19:00 Polar Lapland 오로라 그룹 투어는 기상 악화로 취소됐다(전액 환불 요청, 입금 대기). 일정은 취소 기록으로 남기고, 가계부 €119는 v34부터 총액에서 뺀다(사용자 지시 "그 환불 예정인건 총액에서 빼줘.").
   { id: 'aurora-polar-lapland-1219', day: 11, city: '로바니에미', type: 'sight', status: 'pending', startTime: '19:00', endTime: '00:00', title: '[취소] 오로라 그룹 투어 (Polar Lapland)', detail: 'Guaranteed Northern Lights Group Tour · 12/19 기상 악화로 업체가 취소 · €119.00 전액 환불 요청 메일 발송(입금 대기 중) · Rovakatu 19 집결 19:00 출발 예정이었음', service: 'Polar Lapland', voucher: false },
+  // 12/20 오늘 실제로 한 것: 오전~낮 운아스바아라 겨울 트레일과 전망대 → 로카 스트리트 비스트로 점심 → Café Koti 체크인(14:30) → 17:30 Book Lapland Super Bus 오로라 투어.
+  // 확정 시각이 없는 항목은 startTime을 비워 두고, 시드 순서대로 그날의 흐름을 따른다.
+  { id: 'rov-ounasvaara-1220', day: 12, city: '로바니에미', type: 'sight', status: 'confirmed', title: 'Ounasvaara 전망대 (Observation Tower)', detail: 'Ounasvaara Winter Trail & Observation Tower · 해발 160m 전망대 방문(무료)' },
+  { id: 'rov-roka-1220', day: 12, city: '로바니에미', type: 'meal', status: 'confirmed', title: 'Ravintola Roka Street Bistro (로바니에미 점심)', detail: 'Ainonkatu 3, 96200 Rovaniemi · 점심 식사 · 카드 €33.40 (가계부 반영)', service: 'Ravintola Roka Street Bistro' },
   { id: 'rov-in-second', day: 12, city: '로바니에미', type: 'lodging', status: 'confirmed', title: 'Hostel Café Koti 체크인', detail: '12/20–21 · 1박', voucher: true },
+  // 17:30 Book Lapland Super Bus. 예약번호는 공개 저장소에 남기지 않고 확정 메일·로컬 백업으로만 확인한다.
+  { id: 'aurora-book-lapland-1220', day: 12, city: '로바니에미', type: 'sight', status: 'confirmed', startTime: '17:30', title: '오로라 Super Bus 투어 (Book Lapland)', detail: 'Unlimited Time & Mileage - Northern Lights Group Tour Guaranteed · 17:15까지 Koskikatu 22 사무실 도착(17:30 출발) · 스웨덴 Abisko 방향 · 대형 그룹 버스(기사 2·가이드 2) · 미관측·기상 취소 시 100% 환불 · 카드 €219.00 (가계부 반영)', service: 'Book Lapland', voucher: true },
   { id: 'rov-out-second', day: 13, city: '로바니에미', type: 'lodging', status: 'confirmed', title: 'Hostel Café Koti 체크아웃' },
   { id: 'train-hel', day: 13, city: '로바니에미 · 헬싱키', type: 'train', status: 'confirmed', startTime: '13:02', endTime: '21:39', title: '로바니에미 → 헬싱키', detail: 'VR 기차', voucher: true },
   { id: 'hel-in', day: 13, city: '헬싱키', type: 'lodging', status: 'confirmed', title: 'Hostel Diana Park 체크인', detail: '12/21 21:39 도착 후 · Uudenmaankatu 9 (중앙역 인근) · 6베드 혼성 도미토리 1침대', voucher: true },

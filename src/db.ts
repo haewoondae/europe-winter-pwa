@@ -132,6 +132,8 @@ const seedExpenses: Expense[] = [
   { id: 'rov-ksupermarket-1219', date: '2026-12-19', title: 'K-Supermarket 장보기 (로바니에미)', category: 'food', currency: 'EUR', amount: 10, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '로바니에미 K-Supermarket 장보기 · 카드 €10.00', updatedAt: 0, krwAmount: null },
   { id: 'aurora-book-lapland-1220', date: '2026-12-20', title: 'Book Lapland Super Bus (Unlimited Time & Mileage)', category: 'ticket', currency: 'EUR', amount: 219, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: 'Unlimited Time & Mileage Northern Lights Group Tour · 17:30 Koskikatu 22 출발(17:15 집합) · 스웨덴 Abisko 방향 · 100% 보장 · 카드 €219.00', updatedAt: 0, krwAmount: null },
   { id: 'rov-roka-1220', date: '2026-12-20', title: 'Ravintola Roka Street Bistro (로바니에미 점심)', category: 'food', currency: 'EUR', amount: 33.4, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: 'Ainonkatu 3, Rovaniemi · 점심 식사 · 카드 €33.40', updatedAt: 0, krwAmount: null },
+  { id: 'rov-bus-1221', date: '2026-12-21', title: '로바니에미 시내버스 (Waltti Mobiili 앱 존A 60분권)', category: 'transport', currency: 'EUR', amount: 3.3, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '로바니에미 시내 → 역 이동 · Waltti Mobiili 앱 존A 60분권 · 카드 €3.30', updatedAt: 0, krwAmount: null },
+  { id: 'rov-santas-doner-1221', date: '2026-12-21', title: "Santa's Döner Kebab (로바니에미)", category: 'food', currency: 'EUR', amount: 17.92, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: 'Koskikatu 18, 96200 Rovaniemi · 현금 €17.92', updatedAt: 0, krwAmount: null },
 ]
 
 // 12/7 기준 바티칸·토스카나 투어, Italo 기차 및 누락된 가계부 지출을 반영한다.
@@ -914,6 +916,36 @@ db.version(34).stores({}).upgrade(async (transaction) => {
 const addedExpenses34 = ['aurora-book-lapland-1220', 'rov-roka-1220']
 const removedExpenses34 = ['aurora-polar-lapland-1219']
 const addedSchedule34 = ['rov-ounasvaara-1220', 'rov-roka-1220', 'aurora-book-lapland-1220']
+
+// 2026-12-21: 12/21 지출 2건(로바니에미 시내버스 Waltti Mobiili 앱 존A 60분권 €3.30 카드 · 산타스 되네르 케밥 점심 €17.92 현금)을 가계부에 반영한다.
+// 12/21 일정에 산타스 되네르 케밥(점심)을 넣고, VR 기차 안내가 아직 VR 기차인 기기의 문구를 IC 34 좌석 안내로 바꾼다. 예약번호·QR은 넣지 않는다.
+// 항목을 끼워 넣느라 뒤 항목의 순서가 밀리므로 모든 일정 order를 시드 순서로 다시 매긴다.
+// 같은 ID가 이미 있으면 건너뛰어 로컬 수정을 덮어쓰지 않는다. 지우는 항목은 없다.
+const addedExpenses35 = ['rov-bus-1221', 'rov-santas-doner-1221']
+const addedSchedule35 = ['rov-santas-doner-1221']
+
+db.version(35).stores({}).upgrade(async (transaction) => {
+  const schedule = transaction.table<ScheduleItem, string>('schedule')
+  const expenses = transaction.table<Expense, string>('expenses')
+  const now = Date.now()
+  for (const expense of seedExpenses) {
+    if (!addedExpenses35.includes(expense.id)) continue
+    if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
+  }
+  for (const item of scheduleSeed) {
+    if (addedSchedule35.includes(item.id)) {
+      if (!(await schedule.get(item.id))) await schedule.put({ ...item, updatedAt: now })
+      continue
+    }
+    const existing = await schedule.get(item.id)
+    if (!existing) continue
+    const changes: Partial<ScheduleItem> = {}
+    if (existing.order !== item.order) changes.order = item.order
+    // 기차 안내가 아직 옛 문구('VR 기차')인 기기만 IC 34 좌석 정보로 바꾼다(직접 고친 문구는 유지).
+    if (item.id === 'train-hel' && existing.detail === 'VR 기차') changes.detail = item.detail
+    if (Object.keys(changes).length) await schedule.update(item.id, { ...changes, updatedAt: now })
+  }
+})
 
 db.on('populate', async () => {
   await db.schedule.bulkAdd(scheduleSeed)

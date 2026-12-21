@@ -164,7 +164,9 @@ const items: SeedItem[] = [
   // 17:30 Book Lapland Super Bus. 예약번호는 공개 저장소에 남기지 않고 확정 메일·로컬 백업으로만 확인한다.
   { id: 'aurora-book-lapland-1220', day: 12, city: '로바니에미', type: 'sight', status: 'confirmed', startTime: '17:30', title: '오로라 Super Bus 투어 (Book Lapland)', detail: 'Unlimited Time & Mileage - Northern Lights Group Tour Guaranteed · 17:15까지 Koskikatu 22 사무실 도착(17:30 출발) · 스웨덴 Abisko 방향 · 대형 그룹 버스(기사 2·가이드 2) · 미관측·기상 취소 시 100% 환불 · 카드 €219.00 (가계부 반영)', service: 'Book Lapland', voucher: true },
   { id: 'rov-out-second', day: 13, city: '로바니에미', type: 'lodging', status: 'confirmed', title: 'Hostel Café Koti 체크아웃' },
-  { id: 'train-hel', day: 13, city: '로바니에미 · 헬싱키', type: 'train', status: 'confirmed', startTime: '13:02', endTime: '21:39', title: '로바니에미 → 헬싱키', detail: 'VR 기차', voucher: true },
+  // 12/21 점심: 산타스 되네르 케밥 (Koskikatu 18) · 현금 €17.92.
+  { id: 'rov-santas-doner-1221', day: 13, city: '로바니에미', type: 'meal', status: 'confirmed', title: "Santa's Döner Kebab (로바니에미)", detail: 'Koskikatu 18, 96200 Rovaniemi · 현금 €17.92 (가계부 반영)', service: "Santa's Döner Kebab" },
+  { id: 'train-hel', day: 13, city: '로바니에미 · 헬싱키', type: 'train', status: 'confirmed', startTime: '13:02', endTime: '21:39', title: '로바니에미 → 헬싱키', detail: 'VR IC 34 · 2호차 2층 95번 창가석 · Ekstra Calm · 1번 승강장 출발', voucher: true },
   { id: 'hel-in', day: 13, city: '헬싱키', type: 'lodging', status: 'confirmed', title: 'Hostel Diana Park 체크인', detail: '12/21 21:39 도착 후 · Uudenmaankatu 9 (중앙역 인근) · 6베드 혼성 도미토리 1침대', voucher: true },
   { id: 'hel-out', day: 14, city: '헬싱키', type: 'lodging', status: 'confirmed', title: 'Hostel Diana Park 체크아웃', detail: '오전 · 17:35 헬싱키 출발' },
   { id: 'flight-home', day: 14, city: '헬싱키', type: 'flight', status: 'confirmed', startTime: '17:35', title: '헬싱키 → 인천', detail: '다음 날 12:25 도착', service: 'AY0041', voucher: true },

@@ -44,6 +44,7 @@ const dianaPark: Place = { city: '헬싱키', title: 'Hostel Diana Park, Uudenma
 const ounasvaaraTower: Place = { city: '로바니에미', title: 'Ounasvaara Observation Tower, Rovaniemi', point: [25.7666654, 66.5023032] }
 const rokaBistro: Place = { city: '로바니에미', title: 'Ravintola Roka Street Bistro, Ainonkatu 3, 96200 Rovaniemi', point: [25.7253352, 66.5017208] }
 const bookLapland: Place = { city: '로바니에미', title: 'Book Lapland, Koskikatu 22, 96200 Rovaniemi', point: [25.7281978, 66.5030514] }
+const santasDoner: Place = { city: '로바니에미', title: "Santa's Döner Kebab, Koskikatu 18, 96200 Rovaniemi", point: [25.730086099999998, 66.5028785] }
 
 const knownPlaces: Record<string, Place[]> = {
   'flight-out': [icn], 'arrival-hel': [hel], 'flight-rome': [hel, fco],
@@ -66,6 +67,7 @@ const knownPlaces: Record<string, Place[]> = {
   'aurora-polar-lapland-1219': [polarLapland], 'rov-husky-1219': [santaHusky],
   'rov-santa-village-1219': [santaVillage], 'rov-santas-pets-1219': [santasPets], 'rov-salmon-1219': [salmonPlace],
   'rov-ounasvaara-1220': [ounasvaaraTower], 'rov-roka-1220': [rokaBistro], 'aurora-book-lapland-1220': [bookLapland],
+  'rov-santas-doner-1221': [santasDoner],
   'flight-home': [hel], 'arrival-icn': [icn],
 }
 

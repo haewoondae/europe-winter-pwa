@@ -138,6 +138,8 @@ const seedExpenses: Expense[] = [
   { id: 'hel-starbucks-minicup-1222', date: '2026-12-22', title: '스타벅스 미니컵 (헬싱키)', category: 'misc', currency: 'EUR', amount: 20.5, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '헬싱키 중앙역 스타벅스(Elielinaukio 3) · 핀란드 미니컵 기념품 · 카드 €20.50', updatedAt: 0, krwAmount: null },
   { id: 'hel-rams-roasters-1222', date: '2026-12-22', title: 'Rams Roasters (울란린나 카페)', category: 'food', currency: 'EUR', amount: 6.5, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: 'Neitsytpolku 10, Ullanlinna, Helsinki · 시나몬롤(코르바푸우티) · 카드 €6.50', updatedAt: 0, krwAmount: null },
   { id: 'hel-hsl-abc-1222', date: '2026-12-22', title: 'HSL ABC권 (시내 → 헬싱키 공항, 90분)', category: 'transport', currency: 'EUR', amount: 4.5, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: 'HSL 앱 단일권 ABC · 헬싱키 시내 → 공항역(I열차) · 구매 시점부터 90분 유효 · 카드 €4.50', updatedAt: 0, krwAmount: null },
+  { id: 'hel-ksupermarket-gifts-1222', date: '2026-12-22', title: '마트 기념품 (헬싱키 K-Supermarket Postitalo)', category: 'misc', currency: 'EUR', amount: 91.5, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: 'K-Supermarket Postitalo · 핀란드 기념품/초콜릿/잼 등 · 카드 €91.50', updatedAt: 0, krwAmount: null },
+  { id: 'hel-lumene-lipglow-1222', date: '2026-12-22', title: 'Lumene Lip Glow Oil Balm 1 Sugar (헬싱키 공항 면세점)', category: 'misc', currency: 'EUR', amount: 10.5, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '헬싱키 공항 비솅겐 면세점 · Lumene Lip Glow Oil Balm 1 Sugar · 카드 €10.50', updatedAt: 0, krwAmount: null },
 ]
 
 // 12/7 기준 바티칸·토스카나 투어, Italo 기차 및 누락된 가계부 지출을 반영한다.
@@ -592,7 +594,7 @@ db.version(25).stores({}).upgrade(async (transaction) => {
 
 // 2026-12-14 피렌체에서 실제로 다닌 12곳을 순서대로 넣고, 12/14 지출 3건(Caffè del Verone €14 현금 ·
 // Vini e Vecchi Sapori 점심 €60 현금 · Osteria Caffè Italiano 저녁 €48 카드)을 반영한다.
-// 동행에게 받기로 한 €61은 수입이라 지출로 넣지 않고 각 메모에만 남긴다.
+// 동행 몫 €61은 수입이라 지출로 넣지 않는다(2026-12-22 정산 완료 → v36에서 내 몫 금액만 남김).
 // 12/13에 pending으로 남아 있던 두오모는 실제 방문일(12/14)로 옮기고 status를 confirmed로 바꾼다.
 // 12/14 항목을 끼워 넣느라 뒤 항목의 순서가 밀리므로 시드 순서로 다시 매긴다.
 // 같은 ID가 이미 있으면 건너뛰어 로컬 수정을 덮어쓰지 않는다.
@@ -1010,6 +1012,39 @@ db.version(37).stores({}).upgrade(async (transaction) => {
     // 12/14 피렌체 3곳은 아직 "받기로 해" 문구가 남은 기기만 정산 완료 문구로 바꾼다.
     if (['florence-caffe-verone', 'florence-vini-vecchi-sapori', 'florence-osteria-caffe-italiano'].includes(item.id)
       && (existing.detail ?? '').includes('받기로 해')) {
+      changes.detail = item.detail
+    }
+    if (Object.keys(changes).length) await schedule.update(item.id, { ...changes, updatedAt: now })
+  }
+})
+
+// 2026-12-22: 동행 정산은 모두 완료된 상태(일 파이올로 €55·피렌체 3건 €61은 v36까지 반영)이고,
+// 대기 중이던 12/22 지출 2건(마트 기념품 K-Supermarket Postitalo €91.50 카드 · Lumene Lip Glow Oil Balm 1 Sugar €10.50 카드)을 가계부에 더한다.
+// 12/22(day 14) 일정에 공항 면세점(Lumene)을 넣고, K-Supermarket 장보기 안내에 카드 €91.50 금액을 붙인다.
+// 항목을 끼워 넣어 뒤 항목의 순서가 밀리므로 모든 일정 order를 시드 순서로 다시 매긴다.
+// 같은 ID가 이미 있으면 건너뛰어 로컬 수정을 덮어쓰지 않는다. 지우는 항목은 없다.
+const addedExpenses38 = ['hel-ksupermarket-gifts-1222', 'hel-lumene-lipglow-1222']
+const addedSchedule38 = ['hel-dutyfree-lumene-1222']
+
+db.version(38).stores({}).upgrade(async (transaction) => {
+  const schedule = transaction.table<ScheduleItem, string>('schedule')
+  const expenses = transaction.table<Expense, string>('expenses')
+  const now = Date.now()
+  for (const expense of seedExpenses) {
+    if (!addedExpenses38.includes(expense.id)) continue
+    if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
+  }
+  for (const item of scheduleSeed) {
+    if (addedSchedule38.includes(item.id)) {
+      if (!(await schedule.get(item.id))) await schedule.put({ ...item, updatedAt: now })
+      continue
+    }
+    const existing = await schedule.get(item.id)
+    if (!existing) continue
+    const changes: Partial<ScheduleItem> = {}
+    if (existing.order !== item.order) changes.order = item.order
+    // K-Supermarket 장보기 안내가 아직 금액 없는 옛 시드 문구인 기기만 새 문구로 바꾼다(직접 고친 문구는 유지).
+    if (item.id === 'hel-ksupermarket-1222' && existing.detail === 'Postitalo, 중앙역 옆(Elielinaukio 2F) · 3,200㎡ 대형 매장 · 파제르 초콜릿·Jenkki 자일리톨·클라우드베리 잼(Lakkahillo)·Paulig 커피 등 선물 장보기') {
       changes.detail = item.detail
     }
     if (Object.keys(changes).length) await schedule.update(item.id, { ...changes, updatedAt: now })

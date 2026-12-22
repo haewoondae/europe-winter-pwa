@@ -107,9 +107,9 @@ const seedExpenses: Expense[] = [
   { id: 'florence-il-paiolo-cash', date: '2026-12-13', title: '일 파이올로 저녁 (Il Paiolo)', category: 'food', currency: 'EUR', amount: 45, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '2026-12-13 저녁 · Ristorante il Paiolo, Via del Corso 42/R Firenze · 총 €109 중 현금 €100 + 카드 €9 결제, 친구에게 €55 받아 내 몫은 €54 · 현금 결제분 €45', updatedAt: 0, krwAmount: null },
   { id: 'florence-il-paiolo-card', date: '2026-12-13', title: '일 파이올로 저녁 잔액 분할 결제 (Il Paiolo)', category: 'food', currency: 'EUR', amount: 9, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '2026-12-13 저녁 · Ristorante il Paiolo, Via del Corso 42/R Firenze · 총 €109 중 현금 €100 + 카드 €9 결제, 친구에게 €55 받아 내 몫은 €54 · 카드 결제분 €9', updatedAt: 0, krwAmount: null },
   { id: 'flixbus-venice-roundtrip', date: '2026-12-15', title: 'FlixBus 피렌체 ↔ 베네치아 왕복', category: 'transport', currency: 'EUR', amount: 26.87, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '12/15 당일치기 왕복 · 09:35 Villa Costanza → 13:40 Tronchetto / 18:50 Tronchetto → 23:00 Piazzale Montelungo · 카드 결제 €26.87', updatedAt: 0, krwAmount: null },
-  { id: 'caffe-del-verone', date: '2026-12-14', title: '카페 델 베로네 (Caffè del Verone)', category: 'food', currency: 'EUR', amount: 14, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: 'Caffè del Verone · 동행에게 €7 받을 예정(본인 부담 €7) · Piazza della Santissima Annunziata 13(이노첸티 옥상)', updatedAt: 0, krwAmount: null },
-  { id: 'vini-e-vecchi-sapori', date: '2026-12-14', title: '비니 에 베키 사포리 점심 (Vini e Vecchi Sapori)', category: 'food', currency: 'EUR', amount: 60, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '점심 Vini e Vecchi Sapori · 동행에게 €30 받을 예정(본인 부담 €30) · Via dei Magazzini 3/r', updatedAt: 0, krwAmount: null },
-  { id: 'osteria-caffe-italiano', date: '2026-12-14', title: '오스테리아 카페 이탈리아노 저녁 (Osteria Caffè Italiano)', category: 'food', currency: 'EUR', amount: 48, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '저녁 Osteria Caffè Italiano · 동행에게 €24 받을 예정(본인 부담 €24) · Via dell\'Isola delle Stinche 11/13r', updatedAt: 0, krwAmount: null },
+  { id: 'caffe-del-verone', date: '2026-12-14', title: '카페 델 베로네 (Caffè del Verone)', category: 'food', currency: 'EUR', amount: 7, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: 'Caffè del Verone · 총 €14 중 동행에게 €7 받아 내 몫 €7 · Piazza della Santissima Annunziata 13(이노첸티 옥상)', updatedAt: 0, krwAmount: null },
+  { id: 'vini-e-vecchi-sapori', date: '2026-12-14', title: '비니 에 베키 사포리 점심 (Vini e Vecchi Sapori)', category: 'food', currency: 'EUR', amount: 30, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '점심 Vini e Vecchi Sapori · 총 €60 중 동행에게 €30 받아 내 몫 €30 · Via dei Magazzini 3/r', updatedAt: 0, krwAmount: null },
+  { id: 'osteria-caffe-italiano', date: '2026-12-14', title: '오스테리아 카페 이탈리아노 저녁 (Osteria Caffè Italiano)', category: 'food', currency: 'EUR', amount: 24, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '저녁 Osteria Caffè Italiano · 총 €48 중 동행에게 €24 받아 내 몫 €24 · Via dell\'Isola delle Stinche 11/13r', updatedAt: 0, krwAmount: null },
   { id: 'venice-vaporetto', date: '2026-12-15', title: '베네치아 바포레토 2번', category: 'transport', currency: 'EUR', amount: 9.5, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '12/15 Tronchetto Mercato → S. Marco-S. Zaccaria · 비접촉 카드 탭', updatedAt: 0, krwAmount: null },
   { id: 'venice-magna-bevi-tasi', date: '2026-12-15', title: '마그나 베비 타시 치케티 (Magna Bevi Tasi)', category: 'food', currency: 'EUR', amount: 6, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: '산 마르코 인근 바카로 · 치케티 2개 현금', updatedAt: 0, krwAmount: null },
   { id: 'venice-regina-corner', date: '2026-12-15', title: '레지나 코너 저녁 (Regina Corner Ristorante)', category: 'food', currency: 'EUR', amount: 56, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: 'Sestiere Dorsoduro 2934 · 베네치아 저녁 식사 현금 €56', updatedAt: 0, krwAmount: null },
@@ -134,6 +134,10 @@ const seedExpenses: Expense[] = [
   { id: 'rov-roka-1220', date: '2026-12-20', title: 'Ravintola Roka Street Bistro (로바니에미 점심)', category: 'food', currency: 'EUR', amount: 33.4, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: 'Ainonkatu 3, Rovaniemi · 점심 식사 · 카드 €33.40', updatedAt: 0, krwAmount: null },
   { id: 'rov-bus-1221', date: '2026-12-21', title: '로바니에미 시내버스 (Waltti Mobiili 앱 존A 60분권)', category: 'transport', currency: 'EUR', amount: 3.3, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '로바니에미 시내 → 역 이동 · Waltti Mobiili 앱 존A 60분권 · 카드 €3.30', updatedAt: 0, krwAmount: null },
   { id: 'rov-santas-doner-1221', date: '2026-12-21', title: "Santa's Döner Kebab (로바니에미)", category: 'food', currency: 'EUR', amount: 17.92, paymentStatus: 'paid', paymentMethod: 'cash', refundPolicy: 'na', note: 'Koskikatu 18, 96200 Rovaniemi · 현금 €17.92', updatedAt: 0, krwAmount: null },
+  { id: 'hel-topmeal-1222', date: '2026-12-22', title: '99 TopMeal (Mikonkatu 8, 헬싱키 점심)', category: 'food', currency: 'EUR', amount: 16, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: 'Mikonkatu 8, Helsinki · 타이완식 소고기 국수 점심 · 카드 €16.00', updatedAt: 0, krwAmount: null },
+  { id: 'hel-starbucks-minicup-1222', date: '2026-12-22', title: '스타벅스 미니컵 (헬싱키)', category: 'misc', currency: 'EUR', amount: 20.5, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: '헬싱키 중앙역 스타벅스(Elielinaukio 3) · 핀란드 미니컵 기념품 · 카드 €20.50', updatedAt: 0, krwAmount: null },
+  { id: 'hel-rams-roasters-1222', date: '2026-12-22', title: 'Rams Roasters (울란린나 카페)', category: 'food', currency: 'EUR', amount: 6.5, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: 'Neitsytpolku 10, Ullanlinna, Helsinki · 시나몬롤(코르바푸우티) · 카드 €6.50', updatedAt: 0, krwAmount: null },
+  { id: 'hel-hsl-abc-1222', date: '2026-12-22', title: 'HSL ABC권 (시내 → 헬싱키 공항, 90분)', category: 'transport', currency: 'EUR', amount: 4.5, paymentStatus: 'paid', paymentMethod: 'card', refundPolicy: 'na', note: 'HSL 앱 단일권 ABC · 헬싱키 시내 → 공항역(I열차) · 구매 시점부터 90분 유효 · 카드 €4.50', updatedAt: 0, krwAmount: null },
 ]
 
 // 12/7 기준 바티칸·토스카나 투어, Italo 기차 및 누락된 가계부 지출을 반영한다.
@@ -943,6 +947,71 @@ db.version(35).stores({}).upgrade(async (transaction) => {
     if (existing.order !== item.order) changes.order = item.order
     // 기차 안내가 아직 옛 문구('VR 기차')인 기기만 IC 34 좌석 정보로 바꾼다(직접 고친 문구는 유지).
     if (item.id === 'train-hel' && existing.detail === 'VR 기차') changes.detail = item.detail
+    if (Object.keys(changes).length) await schedule.update(item.id, { ...changes, updatedAt: now })
+  }
+})
+
+// 2026-12-22: 12/14 피렌체 3건의 동행 몫(총 €61)을 모두 받아 사용자 지시("피렌체 3개 다 받았어.")로 내 몫만 가계부에 남긴다.
+// 카페 델 베로네 €14 → €7 현금, 비니 에 베키 사포리 €60 → €30 현금, 오스테리아 카페 이탈리아노 €48 → €24 카드.
+// 아직 받을 예정 금액(14 · 60 · 48)으로 남아 있는 기기만 시드의 금액·메모로 바꾼다(직접 고친 값은 유지). 지우는 항목은 없다.
+const settledShares36: Record<string, number> = { 'caffe-del-verone': 14, 'vini-e-vecchi-sapori': 60, 'osteria-caffe-italiano': 48 }
+
+db.version(36).stores({}).upgrade(async (transaction) => {
+  const expenses = transaction.table<Expense, string>('expenses')
+  const now = Date.now()
+  for (const expense of seedExpenses) {
+    if (!(expense.id in settledShares36)) continue
+    const existing = await expenses.get(expense.id)
+    if (!existing || existing.amount !== settledShares36[expense.id]) continue
+    await expenses.update(expense.id, { amount: expense.amount, note: expense.note, updatedAt: now })
+  }
+})
+
+// 2026-12-22: 12/22 헬싱키 지출 4건(99 TopMeal €16.00 카드 · 스타벅스 미니컵 €20.50 카드 · Rams Roasters €6.50 카드 · HSL ABC권 €4.50 카드)과
+// 12/22(day 14) 실제 동선 일정을 넣는다. AY041 귀국 항공편(flight-home)은 좌석·Bag Drop 등 공개 가능한 탑승 정보만 더하고 voucher:true로 바우처 탭에 띄운다(예약번호·QR·탑승권 PDF는 저장소에 넣지 않음).
+// 12/14 피렌체 3곳 일정의 "받기로 해" 문구는 동행 몫 정산 완료로 바꾼다. 항목을 끼워 넣느라 뒤 항목의 순서가 밀리므로 모든 일정 order를 시드 순서로 다시 매긴다.
+// 같은 ID가 이미 있으면 건너뛰어 로컬 수정을 덮어쓰지 않는다. 지우는 항목은 없다.
+const addedExpenses37 = ['hel-topmeal-1222', 'hel-starbucks-minicup-1222', 'hel-rams-roasters-1222', 'hel-hsl-abc-1222']
+const addedSchedule37 = [
+  'hel-stockmann-1222', 'hel-senate-market-1222', 'hel-topmeal-1222', 'hel-starbucks-minicup-1222',
+  'hel-rams-roasters-1222', 'hel-luggage-pickup-1222', 'hel-ksupermarket-1222',
+  'hel-hsl-abc-1222', 'hel-train-airport-1222',
+]
+
+db.version(37).stores({}).upgrade(async (transaction) => {
+  const schedule = transaction.table<ScheduleItem, string>('schedule')
+  const expenses = transaction.table<Expense, string>('expenses')
+  const now = Date.now()
+  for (const expense of seedExpenses) {
+    if (!addedExpenses37.includes(expense.id)) continue
+    if (!(await expenses.get(expense.id))) await expenses.put({ ...expense, updatedAt: now })
+  }
+  for (const item of scheduleSeed) {
+    if (addedSchedule37.includes(item.id)) {
+      if (!(await schedule.get(item.id))) await schedule.put({ ...item, updatedAt: now })
+      continue
+    }
+    const existing = await schedule.get(item.id)
+    if (!existing) continue
+    const changes: Partial<ScheduleItem> = {}
+    if (existing.order !== item.order) changes.order = item.order
+    // 체크아웃 안내가 아직 옛 문구('오전 · 17:35 헬싱키 출발')인 기기만 새 문구로 바꾼다.
+    if (item.id === 'hel-out' && existing.detail === '오전 · 17:35 헬싱키 출발') changes.detail = item.detail
+    // AY041 귀국 항공편은 아직 옛 시드 문구·항공편명이면 탑승 정보·AY041·voucher:true로 바꾼다(직접 고친 문구는 유지).
+    if (item.id === 'flight-home') {
+      if (existing.service === 'AY0041') changes.service = item.service
+      if (!existing.detail || existing.detail === '다음 날 12:25 도착') changes.detail = item.detail
+      if (existing.voucher !== true) changes.voucher = true
+    }
+    if (item.id === 'arrival-icn') {
+      if (existing.service === 'AY0041') changes.service = item.service
+      if (!existing.detail) changes.detail = item.detail
+    }
+    // 12/14 피렌체 3곳은 아직 "받기로 해" 문구가 남은 기기만 정산 완료 문구로 바꾼다.
+    if (['florence-caffe-verone', 'florence-vini-vecchi-sapori', 'florence-osteria-caffe-italiano'].includes(item.id)
+      && (existing.detail ?? '').includes('받기로 해')) {
+      changes.detail = item.detail
+    }
     if (Object.keys(changes).length) await schedule.update(item.id, { ...changes, updatedAt: now })
   }
 })

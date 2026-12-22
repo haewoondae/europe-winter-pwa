@@ -45,6 +45,12 @@ const ounasvaaraTower: Place = { city: '로바니에미', title: 'Ounasvaara Obs
 const rokaBistro: Place = { city: '로바니에미', title: 'Ravintola Roka Street Bistro, Ainonkatu 3, 96200 Rovaniemi', point: [25.7253352, 66.5017208] }
 const bookLapland: Place = { city: '로바니에미', title: 'Book Lapland, Koskikatu 22, 96200 Rovaniemi', point: [25.7281978, 66.5030514] }
 const santasDoner: Place = { city: '로바니에미', title: "Santa's Döner Kebab, Koskikatu 18, 96200 Rovaniemi", point: [25.730086099999998, 66.5028785] }
+const stockmann: Place = { city: '헬싱키', title: 'Stockmann Helsinki, Aleksanterinkatu 52, Helsinki', point: [24.942378, 60.1683113] }
+const senatintori: Place = { city: '헬싱키', title: 'Senaatintori, Helsinki', point: [24.9522867, 60.1694794] }
+const topMeal: Place = { city: '헬싱키', title: '99 TopMeal, Mikonkatu 8, Helsinki', point: [24.9450421, 60.1694263] }
+const starbucksStation: Place = { city: '헬싱키', title: 'Starbucks Helsinki Central Station, Elielinaukio 3, Helsinki', point: [24.9410416, 60.1710751] }
+const ramsRoasters: Place = { city: '헬싱키', title: 'Rams Roasters, Neitsytpolku 10, Helsinki', point: [24.9491024, 60.1580874] }
+const kSupermarketPostitalo: Place = { city: '헬싱키', title: 'K-Supermarket Postitalo, Elielinaukio 2F, Helsinki', point: [24.9381633, 60.1715565] }
 
 const knownPlaces: Record<string, Place[]> = {
   'flight-out': [icn], 'arrival-hel': [hel], 'flight-rome': [hel, fco],
@@ -68,6 +74,11 @@ const knownPlaces: Record<string, Place[]> = {
   'rov-santa-village-1219': [santaVillage], 'rov-santas-pets-1219': [santasPets], 'rov-salmon-1219': [salmonPlace],
   'rov-ounasvaara-1220': [ounasvaaraTower], 'rov-roka-1220': [rokaBistro], 'aurora-book-lapland-1220': [bookLapland],
   'rov-santas-doner-1221': [santasDoner],
+  'hel-stockmann-1222': [stockmann], 'hel-senate-market-1222': [senatintori],
+  'hel-topmeal-1222': [topMeal], 'hel-starbucks-minicup-1222': [starbucksStation],
+  'hel-rams-roasters-1222': [ramsRoasters], 'hel-luggage-pickup-1222': [dianaPark],
+  'hel-ksupermarket-1222': [kSupermarketPostitalo], 'hel-hsl-abc-1222': [station, hel],
+  'hel-train-airport-1222': [station, hel],
   'flight-home': [hel], 'arrival-icn': [icn],
 }
 

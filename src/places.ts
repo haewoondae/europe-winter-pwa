@@ -51,6 +51,8 @@ const topMeal: Place = { city: '헬싱키', title: '99 TopMeal, Mikonkatu 8, Hel
 const starbucksStation: Place = { city: '헬싱키', title: 'Starbucks Helsinki Central Station, Elielinaukio 3, Helsinki', point: [24.9410416, 60.1710751] }
 const ramsRoasters: Place = { city: '헬싱키', title: 'Rams Roasters, Neitsytpolku 10, Helsinki', point: [24.9491024, 60.1580874] }
 const kSupermarketPostitalo: Place = { city: '헬싱키', title: 'K-Supermarket Postitalo, Elielinaukio 2F, Helsinki', point: [24.9381633, 60.1715565] }
+const esplanadi: Place = { city: '헬싱키', title: 'Esplanadi, Pohjoisesplanadi, 00130 Helsinki', point: [24.9476095, 60.1674815] }
+const uspenski: Place = { city: '헬싱키', title: 'Uspenski Cathedral, Pormestarinrinne 1, 00160 Helsinki', point: [24.9598971, 60.1686023] }
 
 const knownPlaces: Record<string, Place[]> = {
   'flight-out': [icn], 'arrival-hel': [hel], 'flight-rome': [hel, fco],
@@ -66,6 +68,7 @@ const knownPlaces: Record<string, Place[]> = {
   'milan-in': [anticoCortile], 'milan-out': [anticoCortile], 'milan-officina-riso-lunch': [officinaRiso],
   'milan-duomo-1217': [milanDuomo], 'milan-rinascente-1217': [rinascente], 'milan-luggage-pickup-1217': [anticoCortile],
   'hel-in': [dianaPark], 'hel-out': [dianaPark],
+  'hel-esplanadi-1221': [esplanadi], 'hel-senate-square-1221': [senatintori], 'hel-uspenski-1221': [uspenski],
   'train-rov': [hel, rovStation], 'train-hel': [rovStation, station],
   'rov-in-first': [koti], 'rov-out-first': [koti], 'rov-in-second': [koti], 'rov-out-second': [koti],
   'rov-koti-sauna-1218': [koti],

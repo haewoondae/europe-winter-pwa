@@ -1051,6 +1051,26 @@ db.version(38).stores({}).upgrade(async (transaction) => {
   }
 })
 
+// 2026-12-22: 12/21 밤 헬싱키 야경 산책 3곳(에스플라나디 · 원로원 광장·헬싱키 대성당 · 우스펜스키 대성당)을 day 13의
+// Hostel Diana Park 체크인(hel-in) 바로 뒤에 넣는다. 지출·가계부 항목은 늘지도 줄지도 않는다.
+// 항목을 끼워 넣어 뒤 항목의 순서가 밀리므로 모든 일정 order를 시드 순서로 다시 매긴다.
+// 같은 ID가 이미 있으면 건너뛰어 로컬 수정을 덮어쓰지 않는다. 지우는 항목은 없다.
+const addedSchedule39 = ['hel-esplanadi-1221', 'hel-senate-square-1221', 'hel-uspenski-1221']
+
+db.version(39).stores({}).upgrade(async (transaction) => {
+  const schedule = transaction.table<ScheduleItem, string>('schedule')
+  const now = Date.now()
+  for (const item of scheduleSeed) {
+    if (addedSchedule39.includes(item.id)) {
+      if (!(await schedule.get(item.id))) await schedule.put({ ...item, updatedAt: now })
+      continue
+    }
+    const existing = await schedule.get(item.id)
+    if (!existing) continue
+    if (existing.order !== item.order) await schedule.update(item.id, { order: item.order, updatedAt: now })
+  }
+})
+
 db.on('populate', async () => {
   await db.schedule.bulkAdd(scheduleSeed)
   await seedLists(db.expenses, db.checklist)
